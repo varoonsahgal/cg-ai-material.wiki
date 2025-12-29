@@ -3,7 +3,12 @@
 npm run dev
 </code></pre></li></ul><hr><h2>Step 1: Baseline — Observe Copilot <em>Without</em> Instructions</h2><h3>Confirm</h3><p>There is <strong>no</strong> file at:</p><pre><code>.github/copilot-instructions.md
 </code></pre><hr><h3>File to Open</h3><pre><code class="language-text">src/components/WeatherWidget.jsx
-</code></pre><p>Current issues (intentional):</p><ul><li><p>Inline styles</p></li><li><p>Weak variable names (<code inline="">t</code>, <code inline="">u</code>)</p></li><li><p>No PropTypes or validation</p></li><li><p>No tests</p></li><li><p>No comments</p></li></ul><hr><h3>Prompt Copilot (Agent Mode or Chat)</h3><p>Use <strong>this exact prompt</strong>:</p><blockquote><p>Refactor this component to improve readability and maintainability, and add tests.</p></blockquote><hr><h3>Observe &amp; Note</h3><p>Copilot will usually:</p><ul><li><p>Keep inline styles</p></li><li><p>Rename things inconsistently</p></li><li><p>Possibly invent PropTypes or TypeScript</p></li><li><p>Sometimes skip tests or pick a random framework</p></li><li><p>Add minimal documentation</p></li></ul><p>👉 <strong>Write down what you see.</strong><br>This is your “before” snapshot.</p><hr><h2>Step 2: Add Repository Instructions</h2><p>Create the file:</p><pre><code>.github/copilot-instructions.md
+</code></pre><p>Current issues (intentional):</p><ul><li><p>Inline styles</p></li><li><p>Weak variable names (<code inline="">t</code>, <code inline="">u</code>)</p></li><li><p>No PropTypes or validation</p></li><li><p>No tests</p></li><li><p>No comments</p></li></ul><hr><h3>Prompt Copilot (Agent Mode or Chat)</h3><p>Use <strong>this exact prompt</strong>:</p><blockquote><p>Refactor this component to improve readability and maintainability, and add tests.</p></blockquote><hr><h3>Observe &amp; Note</h3><p>Copilot will usually:</p><ul><li><p>Keep inline styles</p></li><li><p>Rename things inconsistently</p></li><li><p>Possibly invent PropTypes or TypeScript</p></li><li><p>Sometimes skip tests or pick a random framework</p></li><li><p>Add minimal documentation</p></li></ul><p>👉 <strong>Write down what you see.</strong><br>This is your “before” snapshot.  Read here for more details on what you should observe: https://github.com/varoonsahgal/copilot-instructions/wiki/Explaining-Initial-Output-from-Copilot
+</p>
+
+
+
+<hr><h2>Step 2: Add Repository Instructions</h2><p>Create the file:</p><pre><code>.github/copilot-instructions.md
 </code></pre><h3>Initial Instructions (Minimal)</h3><pre><code class="language-md"># GitHub Copilot Repository Instructions
 
 - Follow existing project structure
