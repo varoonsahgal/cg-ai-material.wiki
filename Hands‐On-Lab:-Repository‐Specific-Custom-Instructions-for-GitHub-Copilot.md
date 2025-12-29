@@ -161,3 +161,5 @@ With instructions, Copilot conforms.
 
 > **Repository instructions turn Copilot from a generic assistant into a team-specific engineer.**
 
+## Next Exercise
+This is the next exercise we will be doing: https://github.com/varoonsahgal/copilot-instructions/wiki/Add%E2%80%90On-Exercise:-Using-awesome%E2%80%90copilot-React-Instructions
