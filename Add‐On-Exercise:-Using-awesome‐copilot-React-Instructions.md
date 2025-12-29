@@ -112,3 +112,13 @@ Observe:
 ## One-Line Summary
 
 **Prompts are temporary. Repository instructions are team memory.**
+
+---
+
+## Read this
+For more understanding, read here: 
+https://github.com/varoonsahgal/copilot-instructions/wiki/Copilot-Instructions-vs-Copilot-Prompts
+
+
+
+
