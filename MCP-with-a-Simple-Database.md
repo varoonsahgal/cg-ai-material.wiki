@@ -1,15 +1,155 @@
-<html><head></head><body>
-<hr><h1>Hands-On Lab: MCP with a Simple Database (SQLite)</h1><h2>Lab Goal</h2><p>Use <strong>Model Context Protocol (MCP)</strong> to connect GitHub Copilot to a <strong>real external data source</strong> (SQLite), then use Copilot to:</p><ul><li><p>Query structured data</p></li><li><p>Interpret raw results</p></li><li><p>Generate summaries or recommendations</p></li><li><p>Chain multiple steps together using <strong>Agent Mode</strong></p></li></ul><p>This lab demonstrates how MCP grounds Copilot in <strong>real, queryable data</strong> instead of assumptions.</p><hr><h2>Scenario</h2><p>You work on a system with multiple services deployed across environments.<br>Service ownership and deployment context live in a database — <strong>not in the code</strong>.</p><p>Copilot does not know this information.</p><p>You will:</p><ul><li><p>Create a SQLite database</p></li><li><p>Expose it via an MCP server</p></li><li><p>Let Copilot query it</p></li><li><p>Use the results to generate insights</p></li></ul><hr><h2>Architecture</h2><pre><code>Copilot (VS Code)
+# Hands-On Lab: MCP with a Simple Database (SQLite)
+
+## Lab Goal
+
+Use **Model Context Protocol (MCP)** to connect GitHub Copilot to a **real external data source** (SQLite), then use Copilot to:
+
+* Query structured data
+* Interpret raw results
+* Generate summaries or recommendations
+* Chain multiple steps using **Agent Mode**
+
+This lab demonstrates how MCP grounds Copilot in **real, queryable data** instead of assumptions.
+
+---
+
+## Scenario
+
+You work on a system with multiple services deployed across environments.
+
+Service ownership and deployment context live in a database — **not in the code**.
+
+Copilot does not know this information.
+
+In this lab, you will:
+
+* Create a SQLite database
+* Expose it via an MCP server
+* Let Copilot query it
+* Use the results to generate insights
+
+---
+
+## Architecture
+
+```
+Copilot (VS Code)
    ↓
 MCP Server (Node.js)
    ↓
 SQLite Database (file-based)
-</code></pre><hr><h2>Prerequisites</h2><ul><li><p>Node.js <strong>18+</strong></p></li><li><p>VS Code</p></li><li><p>GitHub Copilot enabled</p></li><li><p>Copilot <strong>Agent Mode</strong></p></li><li><p>No system database installation required</p></li></ul><hr><h2>Step 1: Install SQLite (Zero Setup via npm)</h2><p>SQLite will run <strong>inside Node.js</strong>.<br>You do <strong>not</strong> install SQLite globally.</p><h3>Verify Node.js</h3><pre><code class="language-bash">node -v
-</code></pre><p>Must be <strong>18 or higher</strong>.</p><hr><h3>Install SQLite Dependency</h3><p>From the repo root:</p><pre><code class="language-bash">npm install better-sqlite3
-</code></pre><p>This package bundles SQLite and works cross-platform.</p><hr><h2>Step 2: Create and Initialize the Database</h2><h3>Create Folders</h3><pre><code class="language-bash">mkdir data
+```
+
+---
+
+## Prerequisites
+
+* Node.js **18+**
+* VS Code
+* GitHub Copilot enabled
+* Copilot **Agent Mode**
+* No system-level database installation required
+
+---
+
+## Important Project Structure Rule (Read This First)
+
+This lab assumes **ONE Node.js project** with:
+
+* A single `package.json`
+* `"type": "module"` enabled
+* All scripts and servers living **under that directory**
+
+You should open **this directory** in VS Code.
+
+---
+
+## Starting Directory Structure (Before the Lab)
+
+Your project root should look like this:
+
+```
+mcp/
+├── package.json        ← must contain "type": "module"
+├── package-lock.json
+└── node_modules/
+```
+
+If your structure does not look like this, fix it **before continuing**.
+
+---
+
+## Step 1: Install SQLite (via npm)
+
+SQLite will run **inside Node.js**.
+You do **not** install SQLite globally.
+
+### Verify Node.js
+
+```bash
+node -v
+```
+
+Must be **18 or higher**.
+
+---
+
+### Install SQLite Dependency
+
+From the **project root (`mcp/`)**:
+
+```bash
+npm install better-sqlite3
+```
+
+---
+
+### Directory Checkpoint
+
+```
+mcp/
+├── package.json
+├── package-lock.json
+├── node_modules/
+```
+
+---
+
+## Step 2: Create Database Folders
+
+From the **project root (`mcp/`)**:
+
+```bash
+mkdir data
 mkdir scripts
-</code></pre><hr><h3>Create Database Initialization Script</h3><p>Create:</p><pre><code>scripts/init-db.js
-</code></pre><p>Paste the following:</p><pre><code class="language-js">import Database from 'better-sqlite3';
+```
+
+---
+
+### Directory Checkpoint
+
+```
+mcp/
+├── data/
+├── scripts/
+├── package.json
+├── node_modules/
+```
+
+---
+
+## Step 3: Create the Database Initialization Script
+
+Create the file:
+
+```
+scripts/init-db.js
+```
+
+Paste the following **exactly**:
+
+```js
+import Database from 'better-sqlite3';
 
 const db = new Database('data/services.db');
 
@@ -32,29 +172,149 @@ db.exec(`
 `);
 
 console.log('Database initialized successfully');
-</code></pre><hr><h3>Run the Script</h3><pre><code class="language-bash">node scripts/init-db.js
-</code></pre><p>You should see:</p><pre><code>Database initialized successfully
-</code></pre><p>This creates:</p><pre><code>data/services.db
-</code></pre><hr><h2>Step 3: Verify the Database (Required)</h2><p>Create a quick verification script:</p><pre><code>scripts/verify-db.js
-</code></pre><p>Paste:</p><pre><code class="language-js">import Database from 'better-sqlite3';
+```
+
+---
+
+## Step 4: Initialize the Database
+
+From the **project root (`mcp/`)**:
+
+```bash
+node scripts/init-db.js
+```
+
+Expected output:
+
+```
+Database initialized successfully
+```
+
+This creates:
+
+```
+data/services.db
+```
+
+---
+
+### Directory Checkpoint
+
+```
+mcp/
+├── data/
+│   └── services.db
+├── scripts/
+│   └── init-db.js
+├── package.json
+├── node_modules/
+```
+
+---
+
+## Step 5: Verify the Database (Required)
+
+Create:
+
+```
+scripts/verify-db.js
+```
+
+Paste:
+
+```js
+import Database from 'better-sqlite3';
 
 const db = new Database('data/services.db');
 const rows = db.prepare('SELECT * FROM services').all();
 
 console.table(rows);
-</code></pre><p>Run:</p><pre><code class="language-bash">node scripts/verify-db.js
-</code></pre><p>You should see output similar to:</p>
-id | name | owner | environment | criticality
--- | -- | -- | -- | --
-1 | billing-api | Payments Team | prod | high
-2 | orders-api | Orders Team | prod | high
-3 | email-service | Messaging Team | staging | medium
-4 | analytics-worker | Data Team | dev | low
+```
 
-<p>If this works, your database is ready.</p><hr><h2>Step 4: Implement a Minimal MCP Server</h2><p>Create:</p><pre><code>mcp-server/server.js
-</code></pre><p>Responsibilities:</p><ul><li><p>Accept SQL queries</p></li><li><p>Execute them against SQLite</p></li><li><p>Return structured JSON</p></li><li><p><strong>No business logic</strong></p></li></ul><p>The MCP server exposes <strong>one capability</strong>:</p><pre><code>run_sql_query(query: string) → rows
-</code></pre><p>The server does <em>no interpretation</em>.<br>Copilot handles reasoning.</p><hr><h2>Step 5: Register the MCP Server</h2><p>Create:</p><pre><code>.mcp.json
-</code></pre><pre><code class="language-json">{
+Run:
+
+```bash
+node scripts/verify-db.js
+```
+
+Expected output:
+
+```
+┌─────────┬───────────────────┬──────────────────┬────────────┬─────────────┐
+│ (index) │ name              │ owner            │ environment│ criticality │
+├─────────┼───────────────────┼──────────────────┼────────────┼─────────────┤
+│ 0       │ billing-api       │ Payments Team    │ prod       │ high        │
+│ 1       │ orders-api        │ Orders Team      │ prod       │ high        │
+│ 2       │ email-service     │ Messaging Team   │ staging    │ medium      │
+│ 3       │ analytics-worker  │ Data Team        │ dev        │ low         │
+└─────────┴───────────────────┴──────────────────┴────────────┴─────────────┘
+```
+
+If this works, your database is ready.
+
+---
+
+## Step 6: Implement a Minimal MCP Server
+
+Create the directory:
+
+```bash
+mkdir mcp-server
+```
+
+Create the file:
+
+```
+mcp-server/server.js
+```
+
+Responsibilities of this server:
+
+* Accept SQL queries
+* Execute them against SQLite
+* Return structured JSON
+* **No business logic**
+* **No interpretation**
+
+The MCP server exposes **one capability**:
+
+```
+run_sql_query(query: string) → rows
+```
+
+Copilot handles all reasoning.
+
+---
+
+### Directory Checkpoint
+
+```
+mcp/
+├── data/
+│   └── services.db
+├── scripts/
+│   ├── init-db.js
+│   └── verify-db.js
+├── mcp-server/
+│   └── server.js
+├── package.json
+├── node_modules/
+```
+
+---
+
+## Step 7: Register the MCP Server
+
+Create this file in the **project root (`mcp/`)**:
+
+```
+.mcp.json
+```
+
+Contents:
+
+```json
+{
   "servers": {
     "service-db": {
       "command": "node",
@@ -62,4 +322,113 @@ id | name | owner | environment | criticality
     }
   }
 }
-</code></pre><p>Restart VS Code if Copilot does not immediately detect the server.</p><hr><h2>Step 6: Query the Database via Copilot</h2><p>Open <strong>Copilot Chat (Agent Mode)</strong>.</p><p>Prompt:</p><blockquote><p>List all services running in production and who owns them.</p></blockquote><p>Copilot should:</p><ul><li><p>Decide it needs external data</p></li><li><p>Call the MCP server</p></li><li><p>Issue a SQL query</p></li><li><p>Interpret the returned rows</p></li><li><p>Present a readable answer</p></li></ul><hr><h2>Step 7: Interpretation &amp; Summarization</h2><p>Prompt:</p><blockquote><p>Summarize production service ownership and highlight high-criticality services.</p></blockquote><p>Copilot:</p><ul><li><p>Reuses the query results</p></li><li><p>Groups services logically</p></li><li><p>Adds reasoning not present in the database</p></li></ul><hr><h2>Step 8: Generate Recommendations</h2><p>Prompt:</p><blockquote><p>Based on this data, what operational risks should we be aware of?</p></blockquote><p>Copilot:</p><ul><li><p>Identifies concentration of critical services</p></li><li><p>Produces human-level insights</p></li><li><p>Does not make additional database calls</p></li></ul><hr><h2>Step 9: Agentic Mode — Chain Multiple Steps</h2><p>Run <strong>one prompt</strong>:</p><blockquote><p>Identify all production services, summarize ownership, assess risk, and generate a short report suitable for leadership.</p></blockquote><p>Copilot will:</p><ol><li><p>Query the database</p></li><li><p>Interpret results</p></li><li><p>Assess risk</p></li><li><p>Generate a structured report</p></li></ol><p>This demonstrates <strong>agentic chaining</strong>.</p><hr><h2>Reflection Questions</h2><ul><li><p>Why couldn’t Copilot answer this without MCP?</p></li><li><p>What information came from SQLite vs the model?</p></li><li><p>What happens if the database changes?</p></li><li><p>Why is this safer than hard-coding context?</p></li></ul><hr><h2>Key Takeaways</h2><ul><li><p>SQLite is <strong>just a file</strong></p></li><li><p>MCP supplies <strong>ground truth</strong></p></li><li><p>Copilot supplies <strong>reasoning</strong></p></li><li><p>Agent Mode enables multi-step workflows</p></li><li><p>This pattern scales to real enterprise systems</p></li></ul><hr><h2>One-Line Summary</h2><p><strong>MCP lets Copilot reason over real data instead of guessing — and SQLite makes that possible with zero setup.</strong></p></body></html>
+```
+
+---
+
+### Directory Checkpoint
+
+```
+mcp/
+├── .mcp.json
+├── data/
+├── scripts/
+├── mcp-server/
+├── package.json
+```
+
+---
+
+### Restart VS Code
+
+MCP servers are loaded **on workspace startup**.
+
+Close VS Code completely and reopen the `mcp/` directory.
+
+---
+
+## Step 8: Query the Database via Copilot
+
+Open **Copilot Chat** and switch to **Agent Mode**.
+
+Prompt:
+
+> List all services running in production and who owns them.
+
+Copilot should:
+
+1. Decide it needs external data
+2. Call the MCP server
+3. Issue a SQL query
+4. Interpret the returned rows
+5. Present a readable answer
+
+---
+
+## Step 9: Interpretation & Summarization
+
+Prompt:
+
+> Summarize production service ownership and highlight high-criticality services.
+
+Copilot:
+
+* Reuses query results
+* Groups services logically
+* Adds reasoning not present in the database
+
+---
+
+## Step 10: Generate Recommendations
+
+Prompt:
+
+> Based on this data, what operational risks should we be aware of?
+
+Copilot:
+
+* Identifies concentration of critical services
+* Produces human-level insights
+* Does **not** make additional database calls
+
+---
+
+## Step 11: Agentic Mode — Chain Multiple Steps
+
+Run **one prompt**:
+
+> Identify all production services, summarize ownership, assess risk, and generate a short report suitable for leadership.
+
+Copilot will:
+
+1. Query the database
+2. Interpret results
+3. Assess risk
+4. Generate a structured report
+
+This demonstrates **agentic chaining**.
+
+---
+
+## Reflection Questions
+
+* Why couldn’t Copilot answer this without MCP?
+* What information came from SQLite vs the model?
+* What happens if the database changes?
+* Why is this safer than hard-coding context?
+
+---
+
+## Key Takeaways
+
+* SQLite is **just a file**
+* MCP supplies **ground truth**
+* Copilot supplies **reasoning**
+* Agent Mode enables multi-step workflows
+* This pattern scales to real enterprise systems
+
+---
+
+## One-Line Summary
+
+**MCP lets Copilot reason over real data instead of guessing — and SQLite makes that possible with zero setup.**
