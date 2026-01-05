@@ -1,19 +1,33 @@
+Absolutely — below is a **much clearer, tighter rewrite** that:
+
+* Makes **one canonical project root** explicit
+* Shows **exact directory structure at every step**
+* Aligns **perfectly** with the SQLite lab that follows
+* Removes ambiguity about *where* the MCP server lives
+* Prevents the ES module + path issues you just hit
+
+This version is designed so someone can follow it **mechanically** and end up with the *exact* structure the SQLite lab expects.
+
+---
+
 # Pre-Req Lab: MCP + Copilot + Node.js Environment Setup
 
 ## Purpose of This Lab
 
-This lab prepares a machine and workspace to run **MCP-backed Copilot workflows** using:
+This lab prepares a **single Node.js project** that will be reused by the next lab
+(**MCP with a Simple Database (SQLite)**).
 
-* Node.js
-* VS Code
-* GitHub Copilot (Agent Mode)
-* Local MCP servers
-* File-based execution
+You are setting up:
 
-You will **not build any business logic yet**.
-You will only **verify plumbing, permissions, and execution paths**.
+* One project root
+* One `package.json`
+* One MCP server location
+* One `.mcp.json`
 
-> **Outcome:** When this lab is complete, MCP servers can be launched locally and invoked by Copilot inside VS Code.
+You will **not** add a database yet.
+You will only verify that **MCP servers can be launched and invoked by Copilot**.
+
+> **Outcome:** When this lab is complete, the next SQLite lab will work without any restructuring.
 
 ---
 
@@ -23,80 +37,77 @@ After completing this prereq, you will be able to:
 
 * Run Node-based MCP servers locally
 * Register MCP servers with VS Code
-* Confirm Copilot can invoke local MCP tools
+* Confirm Copilot can invoke MCP tools
 * Verify Agent Mode behavior
-* Eliminate environment-related failures before touching SQLite
+* Avoid ES module, path, and workspace errors later
+
+---
+
+## Canonical Project Structure (Target State)
+
+By the **end of this prereq**, your workspace **must** look like this:
+
+```
+mcp/
+├── package.json        ← type: "module"
+├── package-lock.json
+├── node_modules/
+├── mcp-server/
+│   └── server.js       ← MCP server lives here
+└── .mcp.json           ← MCP registration file
+```
+
+📌 **This `mcp/` directory is the workspace you open in VS Code**
+📌 The SQLite lab will **add folders inside this same project**
 
 ---
 
 ## Architecture (What You Are Setting Up)
 
 ```
-VS Code
+VS Code (opened at mcp/)
  ├─ GitHub Copilot (Agent Mode)
  │    ↓
  │  MCP Runtime
  │    ↓
- └─ Local Node.js MCP Server
+ └─ Local Node.js MCP Server (mcp-server/server.js)
 ```
-
-This lab **does not include a database yet**.
-That comes in the next lab.
 
 ---
 
-## Prerequisites (Explicit and Verifiable)
+## Prerequisites
 
 You need:
 
 * A GitHub account with **Copilot enabled**
-* Local admin rights on your machine
+* VS Code (stable)
+* Node.js **18+**
 * Internet access for npm installs
 
 You do **not** need:
 
 * Docker
-* Any database
+* A database
 * Any cloud account
 
 ---
 
-## Step 0: Verify VS Code Installation
+## Step 1: Verify VS Code
 
-### Check VS Code Version
+In VS Code:
 
-From VS Code:
+* Press `Cmd/Ctrl + Shift + P`
+* Search **About**
 
-* `Cmd/Ctrl + Shift + P`
-* Search **“About”**
-
-You should be on a **recent stable release** (no insiders required).
-
-If VS Code is missing, install from:
-
-* [https://code.visualstudio.com/](https://code.visualstudio.com)
+You should be on a recent **stable** release.
 
 ---
 
-## Step 1: Install Node.js (Required)
+## Step 2: Install Node.js (Required)
 
-### Install Node.js 18 or Higher
+Install **Node.js 18 or higher**.
 
-Use **one** method:
-
-#### Option A — Node Installer (Recommended)
-
-* [https://nodejs.org/](https://nodejs.org)
-* Install **LTS**
-
-#### Option B — nvm (Advanced)
-
-```bash
-nvm install 18
-nvm use 18
-```
-
-### Verify Node & npm
+### Verify installation
 
 ```bash
 node -v
@@ -108,22 +119,26 @@ Expected:
 * Node ≥ 18.x
 * npm ≥ 9.x
 
-❌ If this fails, **stop here**.
+❌ If this fails, stop here.
 
 ---
 
-## Step 2: Create a Clean Lab Workspace
+## Step 3: Create the Lab Workspace (IMPORTANT)
 
-This avoids conflicts with other repos.
+You are creating **one project root** that will be reused by all MCP labs.
 
 ```bash
 mkdir mcp-labs
 cd mcp-labs
-mkdir mcp-prereqs
-cd mcp-prereqs
+mkdir mcp
+cd mcp
 ```
 
-Initialize Node:
+📌 **From now on, `mcp/` is your project root.**
+
+---
+
+### Initialize Node **in this directory**
 
 ```bash
 npm init -y
@@ -132,21 +147,19 @@ npm init -y
 You should now have:
 
 ```
-mcp-prereqs/
-├─ package.json
+mcp/
+├── package.json
 ```
 
 ---
 
-## Step 3: Configure Node for ES Modules (Required)
+## Step 4: Configure Node for ES Modules (Required)
 
-Your MCP labs use `import`, not `require`.
-
-Edit `package.json`:
+Edit `package.json` in **mcp/** so it looks like this:
 
 ```json
 {
-  "name": "mcp-prereqs",
+  "name": "mcp",
   "type": "module",
   "private": true
 }
@@ -154,51 +167,78 @@ Edit `package.json`:
 
 ### Why this matters
 
-Without `"type": "module"`:
-
-* `import Database from 'better-sqlite3'` will fail later
-* MCP server examples will crash silently
+* MCP examples use `import`, not `require`
+* SQLite scripts in the next lab depend on this
+* MCP servers will fail silently without it
 
 ---
 
-## Step 4: Install MCP-Compatible Dependencies
+### Directory Checkpoint
 
-Install **minimum runtime dependencies** used by MCP servers.
+```
+mcp/
+├── package.json
+```
+
+---
+
+## Step 5: Install a Minimal Dependency (Sanity Check)
+
+This confirms npm installs work correctly.
 
 ```bash
 npm install express
 ```
 
-(You are not using Express yet—this confirms native module installs work.)
+(You will not use Express yet.)
 
 ---
 
-## Step 5: Create a Minimal MCP Server (Smoke Test)
+### Directory Checkpoint
 
-This server **does not do anything useful**.
-Its only job is to prove that:
+```
+mcp/
+├── node_modules/
+├── package.json
+├── package-lock.json
+```
 
-* Node can launch
-* MCP can execute a command
-* Copilot can see the server
+---
 
-### Create Folder
+## Step 6: Create the MCP Server Directory (CRITICAL)
+
+The MCP server **always lives here**:
 
 ```bash
 mkdir mcp-server
 ```
 
-### Create Server File
+This location is reused by the SQLite lab later.
 
-```bash
-touch mcp-server/server.js
+---
+
+### Directory Checkpoint
+
+```
+mcp/
+├── mcp-server/
+├── package.json
+├── node_modules/
 ```
 
-Paste:
+---
+
+## Step 7: Create a Minimal MCP Server (Smoke Test)
+
+Create the server file:
+
+```
+mcp-server/server.js
+```
+
+Paste the following:
 
 ```js
-import process from 'process';
-
 console.log(JSON.stringify({
   name: "mcp-prereq-server",
   version: "1.0.0",
@@ -214,17 +254,35 @@ console.log(JSON.stringify({
 }));
 ```
 
-This is intentionally minimal:
+This server:
 
-* No HTTP
-* No database
-* No logic
+* Prints a valid MCP manifest
+* Exposes one capability: `ping`
+* Has no logic, no HTTP, no database
 
 ---
 
-## Step 6: Register the MCP Server with VS Code
+### Directory Checkpoint
 
-Create `.mcp.json` in the project root:
+```
+mcp/
+├── mcp-server/
+│   └── server.js
+├── package.json
+├── node_modules/
+```
+
+---
+
+## Step 8: Register the MCP Server
+
+Create this file **in the project root (`mcp/`)**:
+
+```
+.mcp.json
+```
+
+Contents:
 
 ```json
 {
@@ -237,90 +295,99 @@ Create `.mcp.json` in the project root:
 }
 ```
 
-### Important Notes
-
-* File **must** be named `.mcp.json`
-* It must live in the **workspace root**
-* Paths are relative to the workspace
+📌 Paths are **relative to `mcp/`**
+📌 This file must be named **exactly** `.mcp.json`
 
 ---
 
-## Step 7: Restart VS Code (Required)
+### Directory Checkpoint
 
-MCP servers are loaded **at startup**.
+```
+mcp/
+├── .mcp.json
+├── mcp-server/
+│   └── server.js
+├── package.json
+├── node_modules/
+```
+
+---
+
+## Step 9: Restart VS Code (Required)
+
+MCP servers are loaded **at workspace startup**.
 
 1. Close VS Code completely
 2. Reopen VS Code
-3. Open the `mcp-prereqs` folder
+3. Open the **`mcp/` directory** (not `mcp-labs/`)
 
 ---
 
-## Step 8: Verify Copilot Agent Mode
+## Step 10: Verify Copilot Agent Mode
 
-### Open Copilot Chat
-
-* Click Copilot icon
+* Open Copilot Chat
 * Switch to **Agent Mode**
 
-If Agent Mode is unavailable:
+If Agent Mode is missing:
 
-* Copilot subscription may not support it
+* Copilot plan may not support it
 * VS Code may be outdated
 
 ---
 
-## Step 9: Verify MCP Server Invocation
+## Step 11: Verify MCP Server Invocation
 
-In Copilot Chat (Agent Mode), run:
+In Copilot Chat (Agent Mode), ask:
 
-> **Can you ping the prereq MCP server?**
+> Can you ping the prereq MCP server?
 
 Expected behavior:
 
-* Copilot decides it needs a tool
-* MCP server runs
+* Copilot selects an MCP tool
+* The `ping` capability is invoked
 * Copilot receives `{ status: "ok" }`
-* Copilot confirms connectivity
+* Copilot confirms the server is reachable
 
 If this fails:
 
-* Check `.mcp.json`
-* Check Node path
+* Confirm `.mcp.json` is in `mcp/`
+* Confirm `server.js` prints **only JSON**
 * Restart VS Code again
 
 ---
 
-## Step 10: Failure Checklist (Must Pass)
+## Final Validation Checklist (Must Pass)
 
-Before proceeding to the SQLite lab, confirm:
+Before continuing:
 
 * ✅ `node -v` ≥ 18
-* ✅ `npm install` works without errors
-* ✅ `.mcp.json` is detected
-* ✅ Copilot Agent Mode is available
-* ✅ MCP server can be invoked
+* ✅ One `package.json` with `"type": "module"`
+* ✅ `mcp-server/server.js` exists
+* ✅ `.mcp.json` exists at project root
+* ✅ Copilot Agent Mode can invoke MCP
 
-If **any** fail → do **not** continue.
+If **any** fail → fix before continuing.
 
 ---
 
 ## Transition to the SQLite Lab
 
-Once this prereq lab is complete, you are ready to proceed to:
+You are now ready for:
 
 > **Hands-On Lab: MCP with a Simple Database (SQLite)**
 
-You will now:
+That lab will **extend this same project** by adding:
 
-* Add SQLite
-* Add structured data
-* Expose real queries
-* Let Copilot reason over ground truth
+```
+mcp/
+├── data/
+├── scripts/
+```
+
+No restructuring required.
 
 ---
 
 ## One-Line Summary
 
-**This prereq lab eliminates environment risk so the SQLite + MCP lab can focus entirely on data grounding and agentic reasoning—not setup failures.**
-
----
+**This prereq establishes a single, correctly structured MCP project so the SQLite lab can focus on data grounding and agentic reasoning—not filesystem or module errors.**
