@@ -482,6 +482,26 @@ Expected behavior:
 * Copilot receives `{ status: "ok" }`
 * Copilot confirms the server is reachable
 
+
+Note that the MCP server is NOT a long running/persistent server, so Copilot will have to run the server on its own, and thats OK.  The sequence of steps is usually this:
+
+It sees the MCP server definition in .mcp.json
+
+It reads mcp-server/server.js
+
+It tries to determine how to ping or start the server
+
+It decides to manually run:
+
+node mcp-server/server.js
+
+
+That means:
+
+✅ The MCP server is registered
+❌ Copilot does not see a running server to invoke
+❌ Because your server exits immediately
+
 If this fails:
 
 * Confirm `.mcp.json` is in `mcp/`
