@@ -468,45 +468,116 @@ If Agent Mode is missing:
 * VS Code may be outdated
 
 ---
+## Step 11: Validate MCP Server Registration (Not Invocation)
 
-## Step 11: Verify MCP Server Invocation
+In this prereq lab, the MCP server is **registration-only**.
+It is **not a persistent, invokable server**, so it cannot be “pinged” like a running service.
 
-In Copilot Chat (Agent Mode), ask:
+This step verifies that VS Code and Copilot have **successfully registered** the MCP server and discovered its capabilities.
 
-> Can you ping the prereq MCP server?
+---
+
+### 11.1 Restart VS Code (Required)
+
+MCP servers are discovered **only at workspace startup**.
+
+1. Close VS Code completely
+2. Reopen VS Code
+3. Open the **`mcp/` directory** as the workspace root
+
+---
+
+### 11.2 Confirm Copilot Can Discover MCP Context
+
+Open **Copilot Chat** and switch to **Agent** or **Plan** mode.
+
+Ask:
+
+> **How would you verify MCP connectivity using the prereq MCP server?**
 
 Expected behavior:
 
-* Copilot selects an MCP tool
-* The `ping` capability is invoked
-* Copilot receives `{ status: "ok" }`
-* Copilot confirms the server is reachable
+* Copilot reasons about MCP usage
+* Copilot references the prereq MCP server
+* Copilot describes invoking the `ping` capability
+* Copilot does **not** attempt to fetch data from the web
 
+This confirms that the MCP server’s **manifest was parsed successfully**.
 
-Note that the MCP server is NOT a long running/persistent server, so Copilot will have to run the server on its own, and thats OK.  The sequence of steps is usually this:
+---
 
-It sees the MCP server definition in .mcp.json
+### 11.3 Confirm MCP Influences Agent Reasoning
 
-It reads mcp-server/server.js
+Switch to **Plan** mode and ask:
 
-It tries to determine how to ping or start the server
+> **What steps would you take to verify that MCP is wired correctly in this workspace?**
 
-It decides to manually run:
+Expected output should include steps similar to:
 
-node mcp-server/server.js
+```
+1. Use the prereq-test MCP server
+2. Invoke the ping capability
+3. Confirm the status response
+```
 
+Even though the server is not invokable yet, the **selection of the MCP server in the plan** is the validation.
 
-That means:
+---
 
-✅ The MCP server is registered
-❌ Copilot does not see a running server to invoke
-❌ Because your server exits immediately
+### 11.4 Negative Test (Optional but Recommended)
 
-If this fails:
+To prove `.mcp.json` is the registration mechanism:
 
-* Confirm `.mcp.json` is in `mcp/`
-* Confirm `server.js` prints **only JSON**
-* Restart VS Code again
+1. Temporarily rename the file:
+
+   ```bash
+   mv .mcp.json .mcp.json.bak
+   ```
+2. Restart VS Code
+3. Ask the same Plan-mode question again
+
+Expected behavior:
+
+* The MCP server is no longer referenced
+* Copilot falls back to assumptions or built-in tools
+
+Restore the file and restart VS Code to continue.
+
+---
+
+### What This Step Proves
+
+By completing this step, you have verified that:
+
+* `.mcp.json` was read by VS Code
+* The MCP server process launched successfully
+* The MCP manifest was parsed
+* The server’s capabilities are visible to the agent
+* Copilot can reason about MCP-backed tools
+
+You have **not** yet verified tool invocation — that happens in the next lab.
+
+---
+
+### Why Invocation Is Not Tested Here
+
+This prereq MCP server exits immediately after printing its manifest.
+It exists only to validate **registration and discovery**, not execution.
+
+In the SQLite lab, the MCP server will:
+
+* Stay running
+* Accept tool calls
+* Execute real logic
+* Return live data
+
+That is when invocation becomes meaningful.
+
+---
+
+### One-Line Summary
+
+**Step 11 confirms MCP server registration by observing agent reasoning and planning—not by “pinging” a running service.**
 
 ---
 
