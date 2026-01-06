@@ -254,13 +254,31 @@ If this works, your database is ready.
 
 ---
 
-## Step 6: Implement a Minimal MCP Server
+## Step 6: Implement a Minimal MCP Server (SQLite-backed)
 
-Create the directory:
+In this step, you will create a **persistent MCP server** that:
+
+* Stays running
+* Accepts MCP tool calls from Copilot
+* Executes SQL against a local SQLite database
+* Returns raw, structured results
+* Performs **no reasoning or interpretation**
+
+This server is the bridge between **Copilot (reasoning)** and **SQLite (ground truth)**.
+
+---
+
+### 6.1 Create the MCP Server Directory
+
+From the project root (`mcp/`):
 
 ```bash
 mkdir mcp-server
 ```
+
+---
+
+### 6.2 Create the MCP Server File
 
 Create the file:
 
@@ -268,38 +286,149 @@ Create the file:
 mcp-server/server.js
 ```
 
-Responsibilities of this server:
+Paste the following code:
 
-* Accept SQL queries
-* Execute them against SQLite
-* Return structured JSON
-* **No business logic**
-* **No interpretation**
+```js
+import Database from 'better-sqlite3';
 
-The MCP server exposes **one capability**:
+// Open the SQLite database file
+const db = new Database('data/services.db');
+
+// MCP server manifest
+const serverManifest = {
+  name: "service-db",
+  version: "1.0.0",
+  capabilities: {
+    run_sql_query: {
+      description: "Execute a SQL query against the service database",
+      input_schema: {
+        type: "object",
+        properties: {
+          query: {
+            type: "string",
+            description: "SQL query to execute"
+          }
+        },
+        required: ["query"]
+      },
+      handler: async ({ query }) => {
+        // Execute the query and return raw rows
+        const rows = db.prepare(query).all();
+        return rows;
+      }
+    }
+  }
+};
+
+// Print the MCP manifest to stdout
+console.log(JSON.stringify(serverManifest));
+
+// Keep the process alive so Copilot can invoke capabilities
+process.stdin.resume();
+```
+
+---
+
+### 6.3 Why This Is an MCP Server
+
+This file is an MCP server because it follows the **MCP contract**:
+
+1. **On startup**, it prints a JSON manifest to stdout
+2. That manifest declares:
+
+   * The server’s name and version
+   * The capabilities (tools) it exposes
+   * The input schema for each capability
+3. The process **remains alive**, allowing Copilot to invoke those capabilities later
+
+VS Code reads this manifest at startup and registers the server’s capabilities as **agent tools**.
+
+---
+
+### 6.4 Understanding the `run_sql_query` Capability
+
+The server exposes exactly **one capability**:
 
 ```
 run_sql_query(query: string) → rows
 ```
 
-Copilot handles all reasoning.
+What it does:
+
+* Accepts a SQL string from Copilot
+* Executes it against SQLite
+* Returns the raw result set as JSON
+
+What it deliberately does **not** do:
+
+* No validation of intent
+* No filtering of results
+* No aggregation or summarization
+* No business rules
+
+This separation is intentional:
+
+> **MCP servers supply facts.
+> Copilot supplies reasoning.**
 
 ---
 
-### Directory Checkpoint
+### 6.5 Why There Is No Business Logic Here
+
+This server does not:
+
+* Decide which queries are “important”
+* Interpret results
+* Generate summaries
+* Assess risk
+
+All of that happens **inside Copilot**.
+
+This makes the system:
+
+* Safer
+* Easier to audit
+* Easier to extend
+* More predictable
+
+---
+
+### 6.6 Directory Checkpoint
+
+At this point, your project should look like this:
 
 ```
 mcp/
 ├── data/
 │   └── services.db
+├── mcp-server/
+│   └── server.js
 ├── scripts/
 │   ├── init-db.js
 │   └── verify-db.js
-├── mcp-server/
-│   └── server.js
 ├── package.json
+├── package-lock.json
 ├── node_modules/
 ```
+
+---
+
+### 6.7 What Happens Next
+
+In the next step, you will:
+
+* Register this server in `.mcp.json`
+* Restart VS Code
+* Let Copilot discover the `run_sql_query` capability
+* Use **Agent Mode** to query real data and reason over it
+
+This is where MCP becomes tangible.
+
+---
+
+### One-Line Summary
+
+**This step creates a real MCP server that exposes SQLite as a tool, returning raw data while leaving all reasoning to Copilot.**
 
 ---
 
