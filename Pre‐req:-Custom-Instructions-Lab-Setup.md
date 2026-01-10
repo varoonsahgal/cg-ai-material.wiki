@@ -279,7 +279,7 @@ Where you will:
 
 ---
 
-## Teaching Note (Optional, Verbal)
+## Final Note 
 
 > “We’re not fixing bad code yet.
 > We’re observing how Copilot behaves *before* we tell it how our team works.”
