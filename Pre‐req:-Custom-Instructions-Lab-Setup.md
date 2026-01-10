@@ -1,6 +1,4 @@
-Below is a **clean prerequisite lab** that sets up the **exact starting repository** your main lab assumes—nothing Copilot-specific yet, just a deliberately *messy but runnable* React repo.
-
-This is designed so participants **create the files locally**, understand what exists, and then flow directly into your **Repository-Specific Custom Instructions** lab without friction.
+Here we will **create some files locally**, understand what exists, and then flow directly into the **Repository-Specific Custom Instructions** lab without friction.
 
 ---
 
