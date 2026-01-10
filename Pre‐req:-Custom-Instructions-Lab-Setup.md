@@ -33,7 +33,7 @@ Confirm the following are installed:
 node -v
 ```
 
-✔ Node.js **18+**
+✔ Node.js **20+**
 
 ```bash
 npm -v
