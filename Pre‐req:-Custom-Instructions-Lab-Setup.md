@@ -284,4 +284,4 @@ Where you will:
 > “We’re not fixing bad code yet.
 > We’re observing how Copilot behaves *before* we tell it how our team works.”
 
-This primes the contrast beautifully for the next exercise, which is here: https://github.com/varoonsahgal/copilot-instructions/wiki/Pre%E2%80%90req:-Custom-Instructions-Lab-Setup
+This primes the contrast beautifully for the next exercise, which is here: https://github.com/varoonsahgal/copilot-instructions/wiki/Hands%E2%80%90On-Lab:-Repository%E2%80%90Specific-Custom-Instructions-for-GitHub-Copilot
