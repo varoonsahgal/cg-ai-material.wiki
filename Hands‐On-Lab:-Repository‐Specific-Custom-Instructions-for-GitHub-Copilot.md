@@ -26,7 +26,7 @@ Key files:
 
 ## Prerequisites
 
-* Node.js **18+**
+* Node.js **20+**
 * VS Code
 * GitHub Copilot enabled
 * Copilot **Agent Mode**
@@ -82,8 +82,11 @@ With no repository instructions, Copilot may:
 Copilot is using *industry defaults*, not team standards.
 
 For a deeper explanation of why this happens, review:
-[https://github.com/varoonsahgal/copilot-instructions/wiki/Explaining-Initial-Output-from-Copilot](https://github.com/varoonsahgal/copilot-instructions/wiki/Explaining-Initial-Output-from-Copilot)
+https://github.com/varoonsahgal/copilot-instructions/wiki/Explaining-Initial-Output-from-Copilot
 
+<!--
+[https://github.com/varoonsahgal/copilot-instructions/wiki/Explaining-Initial-Output-from-Copilot](https://github.com/varoonsahgal/copilot-instructions/wiki/Explaining-Initial-Output-from-Copilot)
+-->
 This is your **baseline**.
 
 ---
