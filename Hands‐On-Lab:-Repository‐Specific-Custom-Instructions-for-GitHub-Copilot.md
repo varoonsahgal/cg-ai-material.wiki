@@ -82,7 +82,8 @@ With no repository instructions, Copilot may:
 Copilot is using *industry defaults*, not team standards.
 
 For a deeper explanation of why this happens, review:
-https://github.com/varoonsahgal/copilot-instructions/wiki/Explaining-Initial-Output-from-Copilot
+https://github.com/varoonsahgal/copilot-instructions/wiki/Custom-Instructions-Lab-%E2%80%90--Step-1-Reflections
+
 
 <!--
 [https://github.com/varoonsahgal/copilot-instructions/wiki/Explaining-Initial-Output-from-Copilot](https://github.com/varoonsahgal/copilot-instructions/wiki/Explaining-Initial-Output-from-Copilot)
