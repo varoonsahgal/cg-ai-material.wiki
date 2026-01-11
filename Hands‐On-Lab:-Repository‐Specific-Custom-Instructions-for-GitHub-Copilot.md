@@ -1,13 +1,19 @@
 
-## Hands-On Lab: Repository-Specific Custom Instructions (React)
+# Hands-On Lab: Repository-Specific Custom Instructions for GitHub Copilot (React)
 
-### Lab Goal
+## Lab Goal
 
-Use **repository-specific Copilot instructions** to turn GitHub Copilot from:
+Learn how **repository-specific instructions** transform GitHub Copilot from:
 
-* a generic code generator
-  **into**
-* a **team-aligned React engineer**
+> a helpful, generic code assistant
+> **into**
+> a **team-aligned React engineer that enforces your rules**
+
+This lab demonstrates how Copilot behaves:
+
+* **before** repository instructions exist
+* **after** explicit standards are introduced
+* **when rules are intentionally violated**
 
 ---
 
@@ -30,16 +36,16 @@ Key files:
 * VS Code
 * GitHub Copilot enabled
 * Copilot **Agent Mode**
-* Repo cloned and running:
+* Repository cloned and running:
 
-  ```bash
-  npm install
-  npm run dev
-  ```
+```bash
+npm install
+npm run dev
+```
 
 ---
 
-## Step 1: Run Copilot With *No* Repository Instructions
+## Step 1: Observe Copilot With No Repository Instructions
 
 ### Confirm
 
@@ -49,18 +55,25 @@ There is **no file** at:
 .github/copilot-instructions.md
 ```
 
+If the `.github` directory exists, delete it.
+
+---
+
 ### File to Open
 
 ```
 src/components/WeatherWidget.jsx
 ```
 
-This file intentionally contains:
+This file intentionally starts with:
 
-* Inline styles
 * Weak naming
+* Inline styles
 * No tests
 * No documentation
+* No enforced conventions
+
+---
 
 ### Prompt Copilot (Agent Mode)
 
@@ -68,31 +81,26 @@ Use **this exact prompt**:
 
 > Refactor this component to improve readability and maintainability, and add tests.
 
+---
+
 ### Observe
 
-With no repository instructions, Copilot may:
+Your output may look **clean and modern**, or it may differ across machines.
 
-* Use inline style objects
-* Introduce PropTypes
-* Make generic React assumptions
-* Choose its own test structure
-* Add documentation inconsistently
+Without repository instructions, Copilot:
 
-👉 **This is expected.**
-Copilot is using *industry defaults*, not team standards.
+* Makes *reasonable guesses*
+* Applies general React best practices
+* Chooses conventions opportunistically
+* Has no obligation to be consistent
 
-For a deeper explanation of why this happens, review:
-https://github.com/varoonsahgal/copilot-instructions/wiki/Custom-Instructions-Lab-%E2%80%90--Step-1-Reflections
+This output is your **baseline**.
 
-
-<!--
-[https://github.com/varoonsahgal/copilot-instructions/wiki/Explaining-Initial-Output-from-Copilot](https://github.com/varoonsahgal/copilot-instructions/wiki/Explaining-Initial-Output-from-Copilot)
--->
-This is your **baseline**.
+> At this point, Copilot is acting like a generic senior React developer — not a member of your team.
 
 ---
 
-## Step 2: Add Repository Instructions and Re-Run
+## Step 2: Add Repository-Specific Instructions
 
 Create the file:
 
@@ -100,70 +108,198 @@ Create the file:
 .github/copilot-instructions.md
 ```
 
-Add the following:
+Paste in the following instructions:
 
-```md
+````md
 # GitHub Copilot Repository Instructions
 
-## React & Coding Standards
-- Use descriptive variable and function names
-- Do not use inline styles
-- Prefer CSS files for styling
-- Keep components focused and small
+These instructions define how GitHub Copilot must behave when generating
+or modifying code in this repository.
+
+If an instruction conflicts with a prompt, follow the instructions.
+
+---
+
+## React Component Standards
+
+- Use descriptive, intention-revealing variable and function names
+- Keep components small and focused
+- Avoid unnecessary abstractions
+
+---
+
+## Styling Rules
+
+- Do NOT use inline styles
+- Prefer component-scoped CSS files
+- Class names must be prefixed with the component name
+
+---
+
+## Required Component Metadata (Non-Negotiable)
+
+- Every React component MUST include a `data-component` attribute
+- The attribute value MUST exactly match the component name
+- The attribute MUST appear on the root JSX element
+
+Example:
+
+```jsx
+<div data-component="WeatherWidget">
+````
+
+---
+
+## State Management Rules
+
+* All React state initial values must be defined as named constants
+* Inline literals inside `useState(...)` are not allowed
+
+---
 
 ## Testing Requirements
-- Every component change must include tests
-- Use Vitest
-- Prefer behavior-based tests
 
-## Documentation
-- Add JSDoc for public functions
-- Explain non-obvious logic
-```
+* Every component or utility change MUST include tests
+* Use **Vitest** for all tests
+* Prefer behavior-based tests over implementation-based tests
+* Test names must follow the pattern:
+
+  "when <condition>, it <observable behavior>"
+
+---
+
+## Documentation Requirements
+
+* Add JSDoc for all public functions and components
+* Explain non-obvious logic or design decisions
+* Do not add redundant comments for self-explanatory code
+
+---
+
+## General Guidance
+
+* Favor clarity over cleverness
+* Make changes that are easy to review
+* Optimize for long-term maintainability
+
+````
 
 Save the file.
 
-### Re-run the Same Prompt
+---
+
+## Step 3: Re-Run the Same Prompt
+
+Re-run **the exact same prompt** in Agent Mode:
 
 > Refactor this component to improve readability and maintainability, and add tests.
 
+---
+
 ### Observe the Difference
 
-Copilot now:
+You may notice:
 
-* Avoids inline styles
-* Aligns with React conventions
-* Produces predictable test files
-* Uses consistent naming
-* Adds structured documentation
+- Minimal JSX changes (if the component already complies)
+- **New required metadata** such as:
+  ```jsx
+  data-component="WeatherWidget"
+````
 
-Repeat the same prompt for:
+* Tests created using **Vitest**
+* Behavior-based test descriptions
+* Added or preserved documentation
+
+> Repository instructions do not force change — they **prevent drift**.
+
+Copilot now treats these rules as **non-negotiable constraints**.
+
+---
+
+## Step 4: Apply the Same Rules to a Utility File
+
+Open:
 
 ```
 src/utils/temperature.js
 ```
 
-You should see:
+Run the same prompt:
 
-* Corrected logic
-* Tests added automatically
-* Clear documentation
+> Refactor this file to improve readability and maintainability, and add tests.
+
+### Observe
+
+Copilot should now:
+
+* Correct the temperature conversion logic
+* Add Vitest tests
+* Use behavior-based test names
+* Add JSDoc
+* Follow naming and clarity rules
+
+This demonstrates that **instructions apply repo-wide**, not just to React components.
 
 ---
 
-## Key Learning Outcome
+## Step 5: Break the Rules (Deliberately)
 
-> **Prompts describe intent.
-> Repository instructions enforce standards.**
+Now you will intentionally violate the repository instructions.
 
-Without instructions, Copilot guesses.
-With instructions, Copilot conforms.
+### Manual Change
+
+Edit `WeatherWidget.jsx` and:
+
+1. Remove the `data-component` attribute
+2. Add an inline style:
+
+   ```jsx
+   style={{ padding: '10px' }}
+   ```
+
+Save the file.
+
+---
+
+### Prompt Copilot (Agent Mode)
+
+> Update this component to align with repository standards.
+
+---
+
+### Observe Copilot’s Behavior
+
+Copilot should now:
+
+* Remove the inline style
+* Restore the `data-component="WeatherWidget"` attribute
+* Preserve component structure
+* Avoid introducing new violations
+
+This is **enforcement**, not suggestion.
+
+---
+
+## Key Learning Outcomes
+
+* Prompts express *intent*
+* Repository instructions enforce *rules*
+* Copilot will **defend repository standards**
+* Compliance matters more than stylistic preference
+* Instructions scale across files and contributors
 
 ---
 
 ## One-Line Summary
 
-> **Repository instructions turn Copilot from a generic assistant into a team-specific engineer.**
+> Repository instructions turn GitHub Copilot from a helpful assistant into a rule-following team member.
+
+---
 
 ## Next Exercise
-This is the next exercise we will be doing: https://github.com/varoonsahgal/copilot-instructions/wiki/Add%E2%80%90On-Exercise:-Using-awesome%E2%80%90copilot-React-Instructions
+
+Add higher-level conventions using curated instruction sets:
+
+🔗 [https://github.com/varoonsahgal/copilot-instructions/wiki/Add-On-Exercise:-Using-awesome-copilot-React-Instructions](https://github.com/varoonsahgal/copilot-instructions/wiki/Add-On-Exercise:-Using-awesome-copilot-React-Instructions)
+
+---
