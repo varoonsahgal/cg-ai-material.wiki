@@ -1,10 +1,144 @@
-<html><head></head><body><p>Here is the <strong>same content rewritten cleanly in Markdown</strong>, with <strong>no HTML</strong>, preserving meaning and structure, and suitable as a student handout.</p><hr><h1>📘 How GitHub Copilot Uses Repository Instructions by Mode</h1><p>This repository includes a file named:</p><pre><code>.github/copilot-instructions.md
-</code></pre><p>This file defines <strong>rules GitHub Copilot must follow when working with code in this repository</strong>.<br>However, <strong>those rules are not applied the same way in every Copilot mode</strong>.</p><p>Understanding this difference is critical to using Copilot correctly.</p><hr><h2>The Big Idea</h2><blockquote><p><strong>Repository instructions are enforced when Copilot writes code — not when it only talks about code.</strong></p></blockquote><p>Different Copilot modes have different goals, and that directly affects whether instructions are applied.</p><hr><h2>Copilot Modes and Instruction Behavior</h2><h3>💬 Ask Mode (Chat / Q&amp;A)</h3><p><strong>Repository instructions are NOT enforced.</strong></p><p>Ask Mode is used to:</p><ul><li><p>Ask questions</p></li><li><p>Get explanations</p></li><li><p>Discuss options</p></li><li><p>Explore ideas</p></li></ul><p>In this mode:</p><ul><li><p>Copilot may mention repository standards</p></li><li><p>Copilot may explain tradeoffs</p></li><li><p>Copilot may suggest alternatives</p></li></ul><p>But:</p><ul><li><p>It will <strong>not enforce rules</strong></p></li><li><p>It may describe solutions that violate repository standards</p></li></ul><p>Ask Mode is <strong>informational only</strong>.</p><hr><h3>🧠 Plan Mode</h3><p><strong>Repository instructions are read as context, but NOT enforced.</strong></p><p>Plan Mode is used to:</p><ul><li><p>Propose a set of changes</p></li><li><p>Outline an approach</p></li><li><p>Review or discuss a design</p></li><li><p>Explain what <em>would</em> be done</p></li></ul><p>In this mode:</p><ul><li><p>Copilot often acknowledges repository rules</p></li><li><p>Copilot may reference standards in its plan</p></li><li><p>Copilot may suggest compliant changes</p></li></ul><p>But:</p><ul><li><p>The plan itself is not guaranteed to fully comply</p></li><li><p>No rules are mechanically enforced</p></li></ul><p>Plan Mode is <strong>descriptive</strong>, not authoritative.</p><hr><h3>✏️ Edit Mode</h3><p><strong>Repository instructions are partially applied.</strong></p><p>Edit Mode is used to:</p><ul><li><p>Make localized changes</p></li><li><p>Refactor a specific file or selection</p></li><li><p>Apply small updates</p></li></ul><p>In this mode:</p><ul><li><p>Copilot often follows repository rules</p></li><li><p>Copilot tries to avoid obvious violations</p></li><li><p>Copilot may miss repo-wide requirements (tests, documentation)</p></li></ul><p>Edit Mode <strong>respects rules</strong>, but does not rigorously enforce them.</p><hr><h3>🤖 Agent Mode</h3><p><strong>Repository instructions are fully enforced.</strong></p><p>Agent Mode is used to:</p><ul><li><p>Perform multi-step changes</p></li><li><p>Modify or create files</p></li><li><p>Add tests and documentation</p></li><li><p>Act like a team member executing work</p></li></ul><p>In this mode:</p><ul><li><p>Repository instructions are treated as <strong>hard constraints</strong></p></li><li><p>Copilot will fix or avoid violations</p></li><li><p>Copilot will defend standards during changes</p></li><li><p>Missing requirements are treated as errors</p></li></ul><p>Agent Mode is where repository instructions <strong>truly matter</strong>.</p><hr><h2>Summary Table</h2>
-Copilot Mode | Reads Instructions | Enforces Instructions
--- | -- | --
-Ask | ❌ | ❌
-Plan | ✅ (context only) | ❌
-Edit | ⚠️ Partial | ⚠️ Partial
-Agent | ✅ | ✅
+# 📘 How GitHub Copilot Uses Repository Instructions by Mode
 
-<hr><h2>Practical Guidance</h2><ul><li><p>Use <strong>Ask Mode</strong> to understand code or explore ideas</p></li><li><p>Use <strong>Plan Mode</strong> to review or propose changes</p></li><li><p>Use <strong>Edit Mode</strong> for small, local updates</p></li><li><p>Use <strong>Agent Mode</strong> when:</p><ul><li><p>Rules must be followed</p></li><li><p>Tests are required</p></li><li><p>Consistency matters</p></li><li><p>Standards must be enforced</p></li></ul></li></ul><hr><h2>Key Takeaway</h2><blockquote><p>Repository instructions shape <strong>how Copilot writes code</strong>,<br>not how it answers questions.</p></blockquote><p>To turn Copilot into a <strong>rule-following team member</strong>, always use <strong>Agent Mode</strong> when applying changes.</p><hr><p>This distinction mirrors real teams:</p><ul><li><p>Design discussions are flexible</p></li><li><p>Implementation is constrained by standards</p></li></ul><p>Copilot behaves the same way.</p></body></html>
+This repository includes a file named:
+
+```
+.github/copilot-instructions.md
+```
+
+This file defines rules GitHub Copilot must follow when working with code in this repository.
+However, those rules are **not applied the same way in every Copilot mode**.
+
+Understanding this difference is critical to using Copilot correctly.
+
+---
+
+## The Big Idea
+
+Repository instructions are enforced **when Copilot writes code**, not when it only talks about code.
+
+Different Copilot modes have different goals, and that directly affects whether instructions are applied.
+
+---
+
+## Ask Mode (Chat / Q&A)
+
+Repository instructions are **not enforced**.
+
+Ask Mode is used to:
+
+* Ask questions
+* Get explanations
+* Discuss options
+* Explore ideas
+
+In this mode:
+
+* Copilot may mention repository standards
+* Copilot may explain tradeoffs
+* Copilot may suggest alternatives
+
+But:
+
+* Copilot does not enforce rules
+* Copilot may describe solutions that violate repository standards
+
+Ask Mode is informational only.
+
+---
+
+## Plan Mode
+
+Repository instructions are **read as context**, but **not enforced**.
+
+Plan Mode is used to:
+
+* Propose a set of changes
+* Outline an approach
+* Review or discuss a design
+* Explain what would be done
+
+In this mode:
+
+* Copilot often acknowledges repository rules
+* Copilot may reference standards in its plan
+* Copilot may suggest compliant changes
+
+But:
+
+* The plan itself is not guaranteed to fully comply
+* No rules are mechanically enforced
+
+Plan Mode is descriptive, not authoritative.
+
+---
+
+## Edit Mode
+
+Repository instructions are **partially applied**.
+
+Edit Mode is used to:
+
+* Make localized changes
+* Refactor a specific file or selection
+* Apply small updates
+
+In this mode:
+
+* Copilot often follows repository rules
+* Copilot tries to avoid obvious violations
+* Copilot may miss repo-wide requirements such as tests or documentation
+
+Edit Mode respects rules, but does not rigorously enforce them.
+
+---
+
+## Agent Mode
+
+Repository instructions are **fully enforced**.
+
+Agent Mode is used to:
+
+* Perform multi-step changes
+* Modify or create files
+* Add tests and documentation
+* Act like a team member executing work
+
+In this mode:
+
+* Repository instructions are treated as hard constraints
+* Copilot will fix or avoid violations
+* Copilot will defend standards during changes
+* Missing requirements are treated as errors
+
+Agent Mode is where repository instructions truly matter.
+
+---
+
+## Practical Guidance
+
+Use Ask Mode to understand code or explore ideas.
+Use Plan Mode to discuss or propose changes.
+Use Edit Mode for small, localized updates.
+Use Agent Mode when rules must be followed, tests are required, and consistency matters.
+
+---
+
+## Key Takeaway
+
+Repository instructions shape **how Copilot writes code**, not how it answers questions.
+
+To turn Copilot into a rule-following team member, always use **Agent Mode** when applying changes.
+
+---
+
+This mirrors real teams:
+
+* Design discussions are flexible
+* Implementation is constrained by standards
+
+Copilot behaves the same way.
+
+
+<img width="949" height="331" alt="Screenshot 2026-01-11 at 6 44 46 PM" src="https://github.com/user-attachments/assets/1669ff77-1e46-47ad-91c1-33d5731a6a8d" />
+
