@@ -175,6 +175,23 @@ Example:
 
 ---
 
+### Why These Instructions Are Intentionally Opinionated
+
+These repository instructions are **deliberately opinionated**.
+
+They reflect **specific team preferences**, not universal best practices.
+For example, requiring `data-component` attributes, banning inline styles, or enforcing naming conventions are **choices**—not defaults Copilot would ever guess on its own.
+
+That’s the point.
+
+> Copilot already knows how to write *reasonable* React code.
+> These instructions teach it how **this repository** expects code to be written.
+
+By making standards explicit and non-negotiable, the team removes ambiguity, improves consistency, and ensures Copilot behaves like a contributor who understands local conventions—not a generic React engineer.
+
+Opinionated rules turn Copilot from a suggestion engine into a **standards-enforcing teammate**.
+
+
 ## State Management Rules
 
 * All React state initial values must be defined as named constants
