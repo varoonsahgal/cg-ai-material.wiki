@@ -1,3 +1,17 @@
+# Is Copilot Output Non-Deterministic?
+
+Yes. Even with the same prompt and same file, Copilot may produce different but reasonable outputs across runs, users, or sessions.
+
+This is expected behavior for large language models.
+
+Non-deterministic does not mean random or sloppy — it means:
+
+Multiple valid solutions exist
+
+Copilot selects one based on probabilities
+
+Small context differences can change the result
+
 # 📘 Step 1 Reflection: Understanding Your Copilot Output
 
 After running Copilot **without any repository instructions**, you may have received an output similar to the following:
