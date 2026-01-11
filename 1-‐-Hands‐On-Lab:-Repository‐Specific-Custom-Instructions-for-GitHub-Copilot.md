@@ -169,9 +169,8 @@ If an instruction conflicts with a prompt, follow the instructions.
 
 Example:
 
-```jsx
 <div data-component="WeatherWidget">
-````
+
 
 ## State Management Rules
 
@@ -205,7 +204,7 @@ Example:
 * Make changes that are easy to review
 * Optimize for long-term maintainability
 
----
+````
 
 Save the file.
 
