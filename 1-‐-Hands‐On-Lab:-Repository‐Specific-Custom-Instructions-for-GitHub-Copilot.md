@@ -207,23 +207,22 @@ Example:
 ````
 
 Save the file.
-
+---
 
 ### Why These Instructions Are Intentionally Opinionated
 
-These repository instructions are **deliberately opinionated**.
+These repository instructions are **explicitly opinionated by design**.
 
-They reflect **specific team preferences**, not universal best practices.
-For example, requiring `data-component` attributes, banning inline styles, or enforcing naming conventions are **choices**—not defaults Copilot would ever guess on its own.
+They encode **team-specific decisions** that Copilot would never infer on its own—such as requiring `data-component` metadata, banning inline `useState` literals, enforcing Vitest with behavior-based test names, and mandating JSDoc for public APIs. None of these are universal “best practices”; they are **deliberate constraints** chosen to optimize consistency, reviewability, and long-term maintainability in *this* codebase.
 
-That’s the point.
+That is the point.
 
-> Copilot already knows how to write *reasonable* React code.
-> These instructions teach it how **this repository** expects code to be written.
+> Copilot already knows how to generate reasonable code.
+> These instructions define what is **acceptable** code here.
 
-By making standards explicit and non-negotiable, the team removes ambiguity, improves consistency, and ensures Copilot behaves like a contributor who understands local conventions—not a generic React engineer.
+By turning preferences into non-negotiable rules, the repository removes ambiguity and prevents drift. Copilot stops guessing what “good” means and instead behaves like a contributor who understands—and enforces—the team’s standards.
 
-Opinionated rules turn Copilot from a suggestion engine into a **standards-enforcing teammate**.
+Opinionated instructions don’t limit Copilot; they **focus it**.
 
 
 
