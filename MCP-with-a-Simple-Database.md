@@ -1,9 +1,3 @@
-Below is a **student-ready handout**, rewritten cleanly, with **no assumed prior labs**, **explicit prerequisites**, **exact shell commands (`mkdir`, `touch`)**, and **sample prompts that explicitly reference the MCP server**.
-
-You can hand this out standalone.
-
----
-
 # 📘 Hands-On Lab: MCP with a Simple Database (SQLite, HTTP-Based)
 
 ## Lab Goal
