@@ -244,7 +244,7 @@ You may notice:
 - **New required metadata** such as:
   ```jsx
   data-component="WeatherWidget"
-````
+  ```
 
 * Tests created using **Vitest**
 * Behavior-based test descriptions
