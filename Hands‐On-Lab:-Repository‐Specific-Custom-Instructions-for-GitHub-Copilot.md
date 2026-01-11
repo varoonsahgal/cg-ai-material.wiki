@@ -320,3 +320,7 @@ Add higher-level conventions using curated instruction sets:
 🔗 [https://github.com/varoonsahgal/copilot-instructions/wiki/Add-On-Exercise:-Using-awesome-copilot-React-Instructions](https://github.com/varoonsahgal/copilot-instructions/wiki/Add-On-Exercise:-Using-awesome-copilot-React-Instructions)
 
 ---
+
+Also read this for more context:
+https://github.com/varoonsahgal/copilot-instructions/wiki/How-GitHub-Copilot-Uses-Repository-Instructions-by-Mode
+
