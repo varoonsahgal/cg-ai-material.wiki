@@ -104,6 +104,8 @@ This output is your **baseline**.
 
 > At this point, Copilot is acting like a generic senior React developer — not a member of your team.
 
+Read here for more details to understand the copilot output: https://github.com/varoonsahgal/copilot-instructions/wiki/Custom-Instructions-Lab-%E2%80%90--Step-1-Reflections
+
 ---
 
 ## Step 2: Add Repository-Specific Instructions
