@@ -30,13 +30,19 @@ Key files:
 
 ---
 
-## Prerequisites
+## Prerequisites (You should have already done this)
+
+You should have already run through the lab here for setup: https://github.com/varoonsahgal/copilot-instructions/wiki/.9-%E2%80%90-Pre%E2%80%90req:-Custom-Instructions-Lab-Setup
+
+And have these things installed:
 
 * Node.js **20+**
 * VS Code
 * GitHub Copilot enabled
 * Copilot **Agent Mode**
-* Repository cloned and running:
+
+
+* Repository cloned and running (you should NOT need to do this again):
 
 ```bash
 npm install
