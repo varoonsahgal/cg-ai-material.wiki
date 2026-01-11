@@ -108,6 +108,23 @@ Create the file:
 .github/copilot-instructions.md
 ```
 
+### Why the Name and Location Matter
+
+The file is named **`.github/copilot-instructions.md`** very intentionally. GitHub Copilot does not scan your entire repository looking for guidance—it looks for **specific, well-known signals**. Placing this file inside the `.github/` directory and naming it `copilot-instructions.md` is what tells Copilot: *“These are repository-level rules.”* If the same content lived in `README.md`, a `docs/` folder, or had a different filename, Copilot would treat it as ordinary documentation and ignore it during code generation.
+
+In other words, Copilot does not “understand intent” the way humans do. It relies on **conventions and exact paths**. The location and name act like a configuration switch: when Copilot sees `.github/copilot-instructions.md`, it elevates the contents from *information* to *enforced constraints*. This is why naming is not cosmetic here—it is functional.
+
+---
+
+### Naming as a Contract, Not a Hint
+
+The name `copilot-instructions.md` also matters because it frames the content as **instructions, not suggestions**. These are not guidelines or best practices for humans to read later; they are **rules Copilot must follow while generating code**. By using the exact file name Copilot expects, you are creating a contract between the repository and the AI assistant: *“When you work here, these are the rules.”*
+
+This mirrors how real software systems behave. Just as `package.json`, `pyproject.toml`, or `.editorconfig` only work when named correctly, Copilot instructions only take effect when they are **precisely named and precisely located**. In this lab, the takeaway is simple but powerful: **AI tools are configured by structure, not intent**—and naming is the mechanism that makes that structure real.
+
+### Adding instructions
+
+
 Paste in the following instructions:
 
 ````md
