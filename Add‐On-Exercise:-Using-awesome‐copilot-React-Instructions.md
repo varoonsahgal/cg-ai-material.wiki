@@ -1,6 +1,6 @@
-# Add-On Exercise: Using **awesome-copilot** React Instructions as Local Prompts
+# 🧠 Add-On Exercise: Using **awesome-copilot** React Instructions as Local Prompts
 
-## Goal
+## 🎯 Goal
 
 Experience the difference between:
 
@@ -9,77 +9,93 @@ Experience the difference between:
 
 ---
 
-## Step A: Copy an awesome-copilot Prompt into Your Repo
+## Step A: Copy an awesome-copilot Instruction into Your Repo
 
-1. Open the **awesome-copilot** repository:
-   [https://github.com/github/awesome-copilot](https://raw.githubusercontent.com/github/awesome-copilot/refs/heads/main/instructions/reactjs.instructions.md)
+1. Open the **awesome-copilot** React instructions file:
+   [https://raw.githubusercontent.com/github/awesome-copilot/refs/heads/main/instructions/reactjs.instructions.md](https://raw.githubusercontent.com/github/awesome-copilot/refs/heads/main/instructions/reactjs.instructions.md)
 
-NOTE: Although this is technically an "instruction", we can still use it as a prompt for illustration purposes...
+   > **Note**: This file is technically an *instruction*, not a *prompt*.
+   > For this exercise, we intentionally reuse it **as a local prompt** to demonstrate behavior differences.
 
-2. Copy the **entire prompt content**.
+2. Copy the **entire contents** of the file.
 
-3. In your local repo, create a new file:
+3. In your local repo, create:
 
-```
-.github/prompts/react-awesome.prompt.md
-```
+   ```
+   .github/prompts/react-awesome.prompt.md
+   ```
 
-4. Paste the copied content into that file.
+4. Paste the copied content.
 
-5. Ensure the file includes the YAML front matter (`description`, `applyTo`) exactly as copied.
+5. Confirm it includes YAML front matter (`description`, `applyTo`) exactly as copied.
 
-Save the file.
+6. Save the file.
 
 ---
 
 ## Step B: Invoke the Prompt Using `/`
 
-1. Open the file:
+1. Open the following React component:
 
-```
-src/components/WeatherWidget.jsx
-```
+   ```
+   src/components/WeatherWidget.jsx
+   ```
+
+   > This should be the **original, intentionally flawed version** provided with the lab.
 
 2. Open **Copilot Chat** (Agent Mode or Chat).
 
 3. Type `/` and select the prompt you just added
-   (it will appear using the `description` from the file).
+   (it appears using the `description` field from the YAML).
 
 4. Run the prompt against the file.
 
 5. Observe the output.
 
-You may notice:
+You should see:
 
-* More detailed guidance
 * Stronger React best-practice enforcement
+* Improved structure and naming
 * Tests added or expanded
-* Verbose explanations and commentary
+* Explanatory comments or reasoning
 
-This behavior comes entirely from the **prompt file you added**.
+All of this behavior comes from the **local prompt file**, not from defaults.
 
 ---
 
-## Step C: Remove the Prompt and Compare
+## Step C: Reset to the Original (Flawed) Component and Compare
 
-1. Do **not** delete the prompt file.
-2. Simply run a plain prompt instead:
+Now we do a **clean comparison**.
 
-> Refactor this component to improve readability and maintainability, and add tests.
+1. **Revert `WeatherWidget.jsx` back to its original flawed version**.
 
-3. Compare the result to Step B.
+   * Use `git checkout`, your editor’s local history, or paste the original code back in.
+   * The file should now look exactly as it did **before Step B**.
 
-Notice:
+2. Do **not** use `/` this time.
 
-* Less verbosity
-* Fewer explanations
-* More reliance on defaults or repo instructions
+3. Run a plain prompt instead:
+
+   > Refactor this component to improve readability and maintainability, and add tests.
+
+4. Compare the result to Step B.
+
+Notice the difference:
+
+* Less structure and guidance
+* Fewer React-specific best practices
+* Reduced or missing test scaffolding
+* More reliance on Copilot’s defaults
+
+This is a true apples-to-apples comparison because both runs started from the **same flawed code**.
 
 ---
 
 ## Step D: Translate Prompt Intent into Repository Rules
 
-Now take the **intent** of the awesome-copilot prompt and encode it into:
+Now take the *intent* of the awesome-copilot React instructions and make it permanent.
+
+Create or update:
 
 ```
 .github/copilot-instructions.md
@@ -88,46 +104,51 @@ Now take the **intent** of the awesome-copilot prompt and encode it into:
 Example translation:
 
 ```md
-- Assume the role of a senior engineer
-- Follow React best practices
-- Always include tests
-- Explain non-obvious decisions in comments
+- Assume the role of a senior frontend engineer
+- Apply idiomatic React patterns (hooks, composition, prop destructuring)
+- Always include tests for React components
+- Explain non-obvious design decisions in comments
+- Prefer readability and maintainability over cleverness
 ```
 
 Save the file.
 
 ---
 
-## Step E: Re-Run with a Simple Prompt
+## Step E: Re-Run with the Same Simple Prompt
 
-Re-run the same simple prompt:
+Ensure `WeatherWidget.jsx` is still in its **original flawed state**, then run again:
 
 > Refactor this component to improve readability and maintainability, and add tests.
 
 Observe:
 
-* Similar quality to the awesome-copilot prompt
-* Fewer words required
-* More consistent output
-* Behavior now applies across the entire repo
+* Output quality now approaches Step B
+* No `/` prompt required
+* Behavior is consistent across the repo
+* Guidance is enforced automatically
+
+You’ve moved from **explicit prompting** to **institutionalized behavior**.
 
 ---
 
-## Key Takeaway
+## 🧭 Key Takeaways
 
-* **awesome-copilot prompts show what’s possible**
-* **Prompt files make behavior reusable**
-* **Repository instructions make behavior permanent**
-
----
-
-## One-Line Summary
-
-**Prompts are reusable. Repository instructions are team memory.**
+* **awesome-copilot files** demonstrate what “great” looks like
+* **Prompt files** let you opt into that behavior temporarily
+* **Repository instructions** make that behavior permanent
 
 ---
 
-## Read This
+## 🪄 One-Line Summary
+
+**Prompts are experiments. Repository instructions are policy.**
+
+---
+
+## 📘 Read This
 
 For deeper understanding:
 [https://github.com/varoonsahgal/copilot-instructions/wiki/Copilot-Instructions-vs-Copilot-Prompts](https://github.com/varoonsahgal/copilot-instructions/wiki/Copilot-Instructions-vs-Copilot-Prompts)
+
+---
