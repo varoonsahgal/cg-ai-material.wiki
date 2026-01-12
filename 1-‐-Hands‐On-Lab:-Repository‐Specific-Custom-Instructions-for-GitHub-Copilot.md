@@ -340,7 +340,7 @@ This is **enforcement**, not suggestion.
 
 Add higher-level conventions using curated instruction sets:
 
-🔗 [https://github.com/varoonsahgal/copilot-instructions/wiki/Add-On-Exercise:-Using-awesome-copilot-React-Instructions](https://github.com/varoonsahgal/copilot-instructions/wiki/Add-On-Exercise:-Using-awesome-copilot-React-Instructions)
+🔗 [https://github.com/varoonsahgal/copilot-instructions/wiki/1.1-%E2%80%90-Add%E2%80%90On-Exercise:-Using-awesome%E2%80%90copilot-React-Instructions](https://github.com/varoonsahgal/copilot-instructions/wiki/1.1-%E2%80%90-Add%E2%80%90On-Exercise:-Using-awesome%E2%80%90copilot-React-Instructions)
 
 ---
 
