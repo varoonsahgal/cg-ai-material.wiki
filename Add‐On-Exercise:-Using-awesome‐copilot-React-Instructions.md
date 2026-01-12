@@ -12,22 +12,21 @@ Experience the difference between:
 ## Step A: Copy an awesome-copilot Prompt into Your Repo
 
 1. Open the **awesome-copilot** repository:
-   [https://github.com/github/awesome-copilot](https://github.com/github/awesome-copilot)
+   [https://github.com/github/awesome-copilot](https://raw.githubusercontent.com/github/awesome-copilot/refs/heads/main/instructions/reactjs.instructions.md)
 
-2. Navigate to the **Prompts** section and locate a **React / Frontend / Refactoring** prompt
-   (any React-focused prompt is fine).
+NOTE: Although this is technically an "instruction", we can still use it as a prompt for illustration purposes...
 
-3. Copy the **entire prompt content**.
+2. Copy the **entire prompt content**.
 
-4. In your local repo, create a new file:
+3. In your local repo, create a new file:
 
 ```
 .github/prompts/react-awesome.prompt.md
 ```
 
-5. Paste the copied content into that file.
+4. Paste the copied content into that file.
 
-6. Ensure the file includes the YAML front matter (`description`, `applyTo`) exactly as copied.
+5. Ensure the file includes the YAML front matter (`description`, `applyTo`) exactly as copied.
 
 Save the file.
 
