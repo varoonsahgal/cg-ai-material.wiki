@@ -135,14 +135,39 @@ If the model determines a skill applies, it then loads SKILL.md and any referenc
 Example:
 
 ```markdown
-This is the Hello World skill.
+# Hello World
 
 Use this skill when the user types "hello world".
 
-Respond with:
-- "Hello World"
-- ASCII art
+Respond with: "Hello World" in ASCII art
 ```
+
+This is a valid entry in a skill because everything below the required metadata is simply **instructional content for the model**.
+
+In a skill:
+
+* The **metadata block** (name + description) tells the agent *when the skill might apply*.
+* The **body of the file** tells the model *what to do once the skill is loaded*.
+
+So this section:
+
+```
+# Hello World
+
+Use this skill when the user types "hello world".
+
+Respond with: "Hello World" in ASCII art
+```
+
+is valid because:
+
+1. It clearly defines a **trigger condition** (“when the user types ‘hello world’”).
+2. It clearly defines an **expected behavior** (respond in ASCII art).
+3. It provides structured, unambiguous instructions.
+4. It stays within the skill’s purpose and scope.
+
+There’s no special syntax required in the body — it’s just well-written instructions. The model interprets this text as guidance once the skill is selected and loaded.
+
 
 ---
 
