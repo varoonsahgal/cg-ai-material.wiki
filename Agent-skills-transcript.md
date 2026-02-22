@@ -44,13 +44,14 @@ Skills follow a spec from **Anthropic**, and they work in:
 * VS Code (via Copilot)
 * Other compatible environments
 
-⚠️ At the time of recording, skills are experimental and must be enabled manually.
 
 ---
 
 # 3️⃣ Enabling Skills in VS Code
 
-Skills are **not enabled by default**.
+Skills should be enabled by defualt in VS Code in the lates build.
+
+But in case you are on an older build they may **not be enabled by default**.
 
 To enable:
 
@@ -87,6 +88,13 @@ skill.md
 ```
 
 This file defines the skill.
+
+---
+### Naming Convention for Skills
+
+Each skill lives inside its own folder under `.github/skills/`, and the folder name should clearly describe the capability the skill provides (for example, `hello-world`, `pdf-reader`, or `api-scaffolder`). Use lowercase and hyphen-separated names for readability and consistency across repositories.
+
+Inside that folder, the file must be named `skill.md`. This is the required entry point file that defines the skill’s metadata and instructions. The folder represents the capability, and `skill.md` is the definition the agent loads when that capability is triggered.
 
 ---
 
