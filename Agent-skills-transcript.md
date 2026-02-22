@@ -76,36 +76,35 @@ Example:
     hello-world/
       skill.md
 ```
-
----
-
-## Step 1: Create `skill.md`
-
-Inside `hello-world`, create:
-
-```
-skill.md
-```
-
-This file defines the skill.
-
 ---
 ### Naming Convention for Skills
 
 Each skill lives inside its own folder under `.github/skills/`, and the folder name should clearly describe the capability the skill provides (for example, `hello-world`, `pdf-reader`, or `api-scaffolder`). Use lowercase and hyphen-separated names for readability and consistency across repositories.
 
-Inside that folder, the file must be named `skill.md`. This is the required entry point file that defines the skill’s metadata and instructions. The folder represents the capability, and `skill.md` is the definition the agent loads when that capability is triggered.
+Inside that folder, the file must be named `SKILL.md`. This is the required entry point file that defines the skill’s metadata and instructions. The folder represents the capability, and `SKILL.md` is the definition the agent loads when that capability is triggered.
+
 
 ---
+
+## Step 1: Create `SKILL.md`
+
+Inside `hello-world`, create:
+
+```
+SKILL.md
+```
+
+This file defines the skill.
+
 
 ## Step 2: Required Metadata
 
 Every skill must include metadata at the top:
 
 ```markdown
----
-name: Hello World
-description: Responds when user enters "hello world"
+--- 
+name: hello-world
+description: A simple skill that responds with "Hello, World!" when invoked
 ---
 ```
 
@@ -121,6 +120,15 @@ Because the model uses them to automatically determine:
 You do NOT need to manually tell the model to use a skill.
 
 ---
+## How VS Code Knows to Use a Skill
+
+When you send a prompt, VS Code includes a lightweight list of available skills (name, description, and file path) in the system prompt. The model reviews that metadata and decides whether any skill is relevant to the user’s request.
+
+If the model determines a skill applies, it then loads SKILL.md and any referenced files (scripts, templates, etc.) in a follow-up step. This means you do not manually invoke a skill — the model selects it automatically _**based on semantic matching between your prompt and the skill’s metadata.**_
+
+
+---
+
 
 ## Step 3: Add Instructions
 
