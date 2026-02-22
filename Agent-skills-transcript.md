@@ -252,7 +252,7 @@ Open your existing SKILL.md file and append the following section below your cur
 ```markdown
 ## Workflow
 
-Run the following script to get system information:
+1. Run the following script to get system information:
 
 const os = require('os');
 
@@ -261,6 +261,10 @@ console.log('Type:', os.type());
 console.log('Release:', os.release());
 
 console.log('Architecture:', os.arch());
+
+2. Respond with "Hello, World!" in ASCII art
+
+3. Provide the system information obtained from the script in step 1 as part of the response.
 ```
 ---
 
