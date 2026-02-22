@@ -137,7 +137,7 @@ Example:
 ```markdown
 # Hello World
 
-Use this skill when the user types "hello world".
+Use this skill when the user types hello world.
 
 Respond with: "Hello World" in ASCII art
 ```
@@ -154,7 +154,7 @@ So this section:
 ```
 # Hello World
 
-Use this skill when the user types "hello world".
+Use this skill when the user types hello world.
 
 Respond with: "Hello World" in ASCII art
 ```
@@ -193,7 +193,13 @@ The model automatically:
 * Loads the skill
 * Responds accordingly
 
-No manual invocation required.
+So it should in theory respond with ASCII Art, no manual invocation required.
+
+HOWEVER, there is no guarantee - if it does not respond in ASCII art, you should ask it DIRECTLY:
+
+```
+call the hello world skill
+```
 
 ---
 
