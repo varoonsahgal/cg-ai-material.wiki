@@ -306,7 +306,9 @@ Before running it, ask yourself:
 # STEP 6.1 
 ## Move Script to Separate File
 
-Instead of embedding the script in `skill.md`, modularize it:
+The interesting thing about skills is that it does not have to be just ONE file.  So, we can move our system information to another file.
+
+Instead of embedding the script in `skill.md`, modularize it - create a scripts folder underneath hello-world and inside that create a file called `get-system-info.js`:
 
 ```
 .github/
@@ -317,7 +319,12 @@ Instead of embedding the script in `skill.md`, modularize it:
         get-system-info.js
 ```
 
-Then reference it:
+Put your JS code there:
+<img width="590" height="318" alt="Screenshot 2026-02-22 at 4 33 39 PM" src="https://github.com/user-attachments/assets/d01269ef-3414-49d8-8baa-bac7e50551dd" />
+
+
+
+Then reference it from your workflow step 1 in SKILL.md file per the SKills spec here https://agentskills.io/specification#file-references:
 
 ```markdown
 Run the script:
