@@ -232,8 +232,75 @@ Workflow:
 3. Include system information in response
 ```
 
+
+## ➕  Add a Workflow to Your Skill
+
+Now that your basic hello-world skill is working, we will extend it by adding a structured workflow.
+
+This will demonstrate how skills can:
+
+Execute scripts
+
+Follow ordered steps
+
+Combine logic and response formatting
+
+Step X — Add a Workflow Section
+
+Open your existing SKILL.md file and append the following section below your current instructions:
+
+
+## Workflow
+
+Run the following script to get system information:
+
+```js
+const os = require('os');
+
+console.log('Platform:', os.platform());
+console.log('Type:', os.type());
+console.log('Release:', os.release());
+
+console.log('Architecture:', os.arch());
+```
 ---
 
+
+## What This Does
+
+You are now telling the agent to:
+
+1. Execute a Node.js script  
+2. Generate ASCII art output  
+3. Include dynamic system information in the response  
+
+This turns your skill from a simple text instruction into a multi-step workflow.
+
+---
+
+## Test It
+
+After saving the file, return to Copilot Chat and type:
+
+hello world
+
+You should now see:
+
+- ASCII art output
+- Your system’s platform, type, release, and architecture
+
+---
+
+## Reflection
+
+Before running it, ask yourself:
+
+- What do you expect the system information to be?
+- Why does adding a workflow make this skill more powerful?
+
+---
+
+# STEP 6.1 
 ## Move Script to Separate File
 
 Instead of embedding the script in `skill.md`, modularize it:
