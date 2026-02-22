@@ -249,12 +249,11 @@ Step X — Add a Workflow Section
 
 Open your existing SKILL.md file and append the following section below your current instructions:
 
-
+```js
 ## Workflow
 
 Run the following script to get system information:
 
-```js
 const os = require('os');
 
 console.log('Platform:', os.platform());
