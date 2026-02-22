@@ -1,0 +1,446 @@
+
+
+# Agent Skills in Visual Studio Code
+
+*A Practical Walkthrough and Conceptual Guide*
+
+---
+
+## 1️⃣ Introduction
+
+Agent Skills are now available in Visual Studio Code.
+
+At first glance, it might feel like “another new thing to learn.”
+The good news: **Skills are simple, powerful, and very practical.**
+
+This guide explains:
+
+* What skills are
+* How they work
+* How to build one
+* When to use skills vs prompt files vs instruction files vs custom agents
+
+---
+
+# 2️⃣ What Are Agent Skills?
+
+At the most basic level:
+
+> **A skill is another way to provide structured instructions to the model.**
+
+However, skills are more powerful than simple instruction files because they can:
+
+* Bundle scripts
+* Reference templates
+* Include supporting files
+* Define workflows
+* Load progressively (efficient use of context window)
+
+They are modular and composable.
+
+Skills follow a spec from **Anthropic**, and they work in:
+
+* Claude Code
+* VS Code (via Copilot)
+* Other compatible environments
+
+⚠️ At the time of recording, skills are experimental and must be enabled manually.
+
+---
+
+# 3️⃣ Enabling Skills in VS Code
+
+Skills are **not enabled by default**.
+
+To enable:
+
+1. Open VS Code settings.
+2. Toggle the experimental **Skills** feature ON.
+
+If skills aren’t working, this is usually why.
+
+---
+
+# 4️⃣ Creating Your First Skill (Hello World)
+
+## Folder Structure
+
+Skills must live in a specific directory structure.
+
+Example:
+
+```
+.github/
+  skills/
+    hello-world/
+      skill.md
+```
+
+---
+
+## Step 1: Create `skill.md`
+
+Inside `hello-world`, create:
+
+```
+skill.md
+```
+
+This file defines the skill.
+
+---
+
+## Step 2: Required Metadata
+
+Every skill must include metadata at the top:
+
+```markdown
+---
+name: Hello World
+description: Responds when user enters "hello world"
+---
+```
+
+Both **name** and **description** are required.
+
+Why?
+
+Because the model uses them to automatically determine:
+
+* When the skill applies
+* Whether to load it
+
+You do NOT need to manually tell the model to use a skill.
+
+---
+
+## Step 3: Add Instructions
+
+Example:
+
+```markdown
+This is the Hello World skill.
+
+Use this skill when the user types "hello world".
+
+Respond with:
+- "Hello World"
+- ASCII art
+```
+
+---
+
+## Step 4: Test It
+
+Open chat and ask:
+
+```
+What skills do you have?
+```
+
+The model will list detected skills.
+
+Then type:
+
+```
+hello world
+```
+
+The model automatically:
+
+* Detects the trigger
+* Loads the skill
+* Responds accordingly
+
+No manual invocation required.
+
+---
+
+# 5️⃣ Why Not Just Use an Instructions File?
+
+You could.
+
+But skills become powerful when workflows grow more complex.
+
+Let’s extend the example.
+
+---
+
+# 6️⃣ Adding a Workflow + Script
+
+Suppose we want the skill to:
+
+1. Run a script to gather system information
+2. Respond with Hello World + ASCII art
+3. Include system info in the response
+
+---
+
+## Updated Skill Workflow
+
+```markdown
+Workflow:
+1. Run script to get system information
+2. Respond with Hello World and ASCII art
+3. Include system information in response
+```
+
+---
+
+## Move Script to Separate File
+
+Instead of embedding the script in `skill.md`, modularize it:
+
+```
+.github/
+  skills/
+    hello-world/
+      skill.md
+      scripts/
+        get-system-info.js
+```
+
+Then reference it:
+
+```markdown
+Run the script:
+scripts/get-system-info.js
+```
+
+This keeps the skill clean and modular.
+
+---
+
+# 7️⃣ Adding a Template
+
+You can also define a response template.
+
+Create:
+
+```
+template.md
+```
+
+Example template:
+
+```markdown
+Hello, you've triggered the Hello World skill.
+
+[ASCII ART]
+
+System Information:
+{{system_info}}
+
+Feel free to ask for more help.
+```
+
+Then update the skill:
+
+```markdown
+Respond using template:
+template.md
+```
+
+Now:
+
+* Script gathers data
+* Template formats response
+* Skill orchestrates workflow
+
+---
+
+# 8️⃣ How Skills Actually Work (Under the Hood)
+
+Skills are **progressively loaded**.
+
+### First Agent Pass:
+
+Only this is passed to the model:
+
+* Skill name
+* Description
+* Path to skill
+
+The full contents are NOT loaded yet.
+
+---
+
+### Second Agent Pass:
+
+If the model decides the skill is relevant:
+
+1. It reads `skill.md`
+2. It executes referenced scripts
+3. It loads templates
+4. It assembles the final response
+
+This makes skills:
+
+* Efficient
+* Context-window friendly
+* Scalable
+
+Only what is needed is loaded.
+
+---
+
+# 9️⃣ When Skills Become Powerful
+
+Skills shine when:
+
+* You need scripts
+* You need structured workflows
+* You want modular AI behavior
+* You need domain knowledge packaged cleanly
+
+Examples:
+
+* Database schema-aware endpoint generation
+* Code style enforcement with scripts
+* Custom company API scaffolding
+* Document parsing
+* Terminal automation
+
+---
+
+# 🔟 Real Example: Teaching the Agent to Read PDFs
+
+By default:
+VS Code agents cannot read PDFs.
+
+If you ask:
+
+> "What is in this PDF?"
+
+It will fail.
+
+---
+
+## Solution: Install a PDF Skill
+
+Two public repos:
+
+* github.com/github/awesomecopilot
+* github.com/anthropic/skills
+
+Clone a PDF skill and copy into:
+
+```
+.github/skills/pdf/
+```
+
+This skill includes:
+
+* Metadata
+* Multiple scripts
+* Python execution
+* PDF parsing utilities
+
+Now when you ask:
+
+> "What is in this PDF?"
+
+The agent:
+
+1. Loads the PDF skill
+2. Runs Python extraction scripts
+3. Parses content
+4. Returns structured output
+
+You have **taught the agent a new capability**.
+
+That’s the real power of skills.
+
+---
+
+# 1️⃣1️⃣ When to Use What?
+
+We now have four tools:
+
+* Instructions files
+* Prompt files
+* Custom agents
+* Skills
+
+Here’s a practical framework:
+
+---
+
+## 🗂 Instructions File
+
+Use when:
+
+* Info must be passed with every prompt
+* General project context
+* Coding standards
+* High-level guardrails
+
+Always-on context.
+
+---
+
+## 📄 Prompt File
+
+Use when:
+
+* You reuse short prompts frequently
+* Lightweight text snippets
+* Simple templates
+
+Reusable shortcut prompts.
+
+---
+
+## 🤖 Custom Agent
+
+Use when:
+
+* You want to change overall behavior
+* You need consistent workflow enforcement
+* You want defined execution steps every time
+
+Behavioral shaping.
+
+---
+
+## 🧩 Skill
+
+Use when:
+
+* You need scripts
+* You need modular workflows
+* You need domain-specific capabilities
+* You want progressive loading
+* You want reusable, shareable capability bundles
+
+Everything else is probably a skill.
+
+---
+
+# 1️⃣2️⃣ Key Takeaways
+
+* Skills are modular instruction bundles
+* They can include scripts and templates
+* They load progressively (efficient)
+* They allow capability expansion
+* They are ideal for domain knowledge packaging
+* There is no “one right way” — these are building blocks
+
+---
+
+# 1️⃣3️⃣ Final Notes
+
+Agent Skills are available in:
+
+* VS Code Stable
+* VS Code Insiders
+
+Enable the experimental setting and start building.
+
+---
+
+# Summary in One Sentence
+
+> Skills let you package workflows, scripts, and structured instructions into reusable, progressively loaded AI capabilities inside VS Code.
+
+---
