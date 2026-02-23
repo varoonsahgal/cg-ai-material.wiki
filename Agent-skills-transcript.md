@@ -266,6 +266,30 @@ console.log('Architecture:', os.arch());
 
 3. Provide the system information obtained from the script in step 1 as part of the response.
 ```
+
+So, your entire SKILL.md file should look something like this:
+
+```markdown
+---
+name: hello-world
+description: A simple skill that responds with "Hello, World!" and executes a script to get system information.
+---
+
+# Hello World
+
+Use this skill when the user types hello world.  Run the workflow below when a user types hello world or some variant of that phrase.
+
+## Workflow
+
+1. Run the following script to get system information:
+
+
+
+2. Respond with "Hello, World!" in ASCII art
+
+3. Provide the system information obtained from the script in step 1 as part of the response.
+
+```
 ---
 
 
@@ -324,11 +348,10 @@ Put your JS code there:
 
 
 
-Then reference it from your workflow step 1 in SKILL.md file per the SKills spec here https://agentskills.io/specification#file-references:
+Then reference it from your workflow step 1 in SKILL.md file per the SKills spec here https://agentskills.io/specification#file-references - so this should be your new step 1:
 
 ```markdown
-Run the script:
-scripts/get-system-info.js
+Run the [script](./scripts/get-system-info.js) to obtain system information
 ```
 
 This keeps the skill clean and modular.
