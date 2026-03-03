@@ -1,66 +1,103 @@
+<html><head></head><body><h1>📘 Follow-Up Lab 1: MCP Inspector “Protocol Forensics”</h1><h2>Lab Goal</h2><p>Use the <strong>MCP Inspector</strong> to directly interact with your MCP server and <strong>observe how the MCP protocol actually works</strong>.</p><p>In the previous lab, GitHub Copilot was the MCP client. In this lab, the <strong>Inspector becomes the client</strong>, allowing you to manually send tool calls and inspect the responses.</p><p>By the end of this lab you will be able to:</p><ol><li><p>Connect directly to an MCP server using the <strong>MCP Inspector</strong></p></li><li><p>Observe the MCP lifecycle handshake</p></li><li><p>Discover tools exposed by a server</p></li><li><p>Manually execute MCP tool calls</p></li><li><p>Diagnose errors by inspecting responses and logs</p></li></ol><p>The MCP debugging documentation specifically highlights the Inspector as a tool for <strong>interactively testing MCP servers and debugging protocol issues</strong>.<br><a href="https://modelcontextprotocol.io/legacy/tools/debugging">https://modelcontextprotocol.io/legacy/tools/debugging</a></p><hr><h1>What You Are Testing</h1><p>You will connect the Inspector to the same MCP server you built previously.</p><p>Architecture:</p><pre><code>MCP Inspector (Client UI)
+        ↓
+MCP Protocol (JSON-RPC)
+        ↓
+Your MCP Server (Node.js)
+        ↓
+SQLite Database
+</code></pre><p>The key idea:</p><blockquote><p>The Inspector lets you test the <strong>MCP protocol layer directly</strong>, without relying on Copilot or VS Code.</p></blockquote><hr><h1>Part A — Installing and Running MCP Inspector</h1><p>The Inspector is distributed as a Node tool and can be run directly with <strong>npx</strong>.</p><p>Official documentation:<br><a href="https://modelcontextprotocol.io/docs/tools/inspector">https://modelcontextprotocol.io/docs/tools/inspector</a></p><p>The GitHub repository for the Inspector also describes its architecture and default ports:<br><a href="https://github.com/modelcontextprotocol/inspector">https://github.com/modelcontextprotocol/inspector</a></p><hr><h2>Step A1 — Verify Node</h2><p>The Inspector requires <strong>Node.js 22 or newer</strong>.</p><h3>macOS / Linux</h3><pre><code class="language-bash">node -v
+npm -v
+</code></pre><h3>Windows (PowerShell)</h3><pre><code class="language-powershell">node -v
+npm -v
+</code></pre><p>If your Node version is below 22, install or switch to Node 22 before continuing.</p><hr><h2>Step A2 — Start the Inspector</h2><p>Run the Inspector using <code inline="">npx</code>.</p><p>Mac / Linux / Windows:</p><pre><code class="language-bash">npx @modelcontextprotocol/inspector
+</code></pre><p>This launches two components:</p>
+Component | Purpose
+-- | --
+MCPI | Browser UI
+MCPP | Local proxy that connects to MCP servers
 
-
-# 📘 Follow-Up Lab:  MCP Inspector “Protocol Forensics”
+<p>MCP is built <strong>on top of JSON-RPC</strong>, which is why your server must respond using the JSON-RPC format rather than arbitrary JSON.</p><hr><h1>Part D — Inspect the Tools</h1><p>After connecting, look at the <strong>Tools panel</strong> in the center of the Inspector.</p><p>Click:</p><pre><code>List Tools
+</code></pre><p>You should see your tool:</p><pre><code>run_sql_query
+</code></pre><p>This confirms that the Inspector successfully called:</p><pre><code>tools/list
+</code></pre><p>on your MCP server and received the tool definitions.</p><hr><h1>Part E — Running Tool Calls</h1><p>Now you will manually execute the tool using the Inspector.</p><p>This corresponds to the MCP method:</p><pre><code>tools/call
+</code></pre><hr><h1>D3 — Run a Tool Call (Incorrect Input First)</h1><p>In the right panel, you will see an input box labeled <strong>query</strong>.</p><p>First, intentionally enter this:</p><pre><code>{
+  "query": "SELECT * FROM services;"
+}
+</code></pre><p>Then click:</p><pre><code>Run Tool
+</code></pre><p>You should see an <strong>error</strong> appear in the result panel.</p><h3>Why this error happens</h3><p>The Inspector already knows the schema for the tool argument:</p><pre><code>query: string
+</code></pre><p>So the field labeled <strong>query</strong> expects <strong>only the SQL string</strong>.</p><p>When you paste this:</p><pre><code>{
+  "query": "SELECT * FROM services;"
+}
+</code></pre><p>the Inspector sends something like:</p><pre><code>arguments: {
+  query: {
+    query: "SELECT * FROM services;"
+  }
+}
+</code></pre><p>Your server receives:</p><pre><code>query = { query: "SELECT * FROM services;" }
+</code></pre><p>Then your server runs:</p><pre><code>db.prepare(query).all()
+</code></pre><p>But SQLite expects a <strong>string containing SQL</strong>, not a JSON object.</p><p>So SQLite attempts to execute something like:</p><pre><code>{ "query": "SELECT * FROM services;" }
+</code></pre><p>which is not valid SQL, producing the error:</p><pre><code>SqliteError: unrecognized token
+</code></pre><p>The error appears in red in the Inspector result panel.</p><hr><h1>D4 — Run the Tool Correctly</h1><p>Now replace the input with <strong>just the SQL query</strong>:</p><pre><code>SELECT * FROM services;
+</code></pre><p>Click:</p><pre><code>Run Tool
+</code></pre><p>This time the query should execute successfully.</p><p>The tool result should return the rows from the <code inline="">services</code> table.</p><p>Your MCP server is now successfully handling:</p><pre><code>tools/call
+</code></pre><p>requests from the Inspector.</p><hr><h1>What You Just Proved</h1><p>Using the MCP Inspector you confirmed that your server correctly supports the MCP lifecycle:</p><ol><li><p><strong>initialize</strong> — connection handshake</p></li><li><p><strong>tools/list</strong> — discovery of available tools</p></li><li><p><strong>tools/call</strong> — executing a tool</p></li></ol><p>This demonstrates that your server is correctly implementing <strong>MCP over JSON-RPC</strong>, not just a generic HTTP API.</p><hr><h1>Key Takeaway</h1><p>The MCP Inspector allows you to debug <strong>protocol-level behavior</strong>.</p><p>Instead of guessing whether Copilot is calling your server correctly, you can:</p><p>• manually call tools<br>• inspect schemas<br>• observe errors<br>• test inputs directly</p><p>This makes the Inspector an essential tool when building or debugging MCP servers.</p><hr><h1>References</h1><p>MCP Debugging Guide<br><a href="https://modelcontextprotocol.io/legacy/tools/debugging">https://modelcontextprotocol.io/legacy/tools/debugging</a></p><p>MCP Inspector Documentation<br><a href="https://modelcontextprotocol.io/docs/tools/inspector">https://modelcontextprotocol.io/docs/tools/inspector</a></p><p>MCP Inspector GitHub Repository<br><a href="https://github.com/modelcontextprotocol/inspector">https://github.com/modelcontextprotocol/inspector</a></p></body></html># 📘 Follow-Up Lab 1: MCP Inspector “Protocol Forensics”
 
 ## Lab Goal
 
-Use the **MCP Inspector** to *observe and prove* what your MCP server is doing at the protocol level—**without** Copilot in the loop.
+Use the **MCP Inspector** to directly interact with your MCP server and **observe how the MCP protocol actually works**.
 
-By the end of this lab, you will be able to:
+In the previous lab, GitHub Copilot was the MCP client. In this lab, the **Inspector becomes the client**, allowing you to manually send tool calls and inspect the responses.
 
-1. **Connect directly to an MCP server** using the Inspector’s Server Connection pane (choose transport, connect, and verify status). ([[Model Context Protocol](https://modelcontextprotocol.io/docs/tools/inspector)][1])
-2. Confirm the MCP lifecycle “handshake” happens (at minimum):
+By the end of this lab you will be able to:
 
-   * `initialize` (client says “here’s what I support”)
-   * `tools/list` (client discovers what you expose)
-   * `tools/call` (client invokes your tool)
-3. Use the Inspector’s **Tools tab** to run tool calls with controlled inputs and see schema + results. ([[Model Context Protocol](https://modelcontextprotocol.io/docs/tools/inspector)][1])
-4. Use the **Notifications pane** as your “black box recorder” (server logs + protocol notifications) to build a transcript of what occurred. ([[Model Context Protocol](https://modelcontextprotocol.io/docs/tools/inspector)][1])
-5. Reproduce failures (bad SQL, missing input) and explain them using evidence rather than guesswork.
+1. Connect directly to an MCP server using the **MCP Inspector**
+2. Observe the MCP lifecycle handshake
+3. Discover tools exposed by a server
+4. Manually execute MCP tool calls
+5. Diagnose errors by inspecting responses and logs
 
-Why this lab exists: MCP’s Debugging Guide explicitly calls out the Inspector as part of the debugging toolkit for MCP integrations. ([[Model Context Protocol](https://modelcontextprotocol.io/legacy/tools/debugging?utm_source=chatgpt.com)][2])
-
----
-
-## What You’ll Produce
-
-A short forensics report (`mcp-inspector-forensics.md`) containing:
-
-* Proof the server completed **initialize**
-* Proof the Inspector discovered tools via **tools/list**
-* Proof a successful **tools/call** returned data
-* Proof of **two failures** with screenshots/log excerpts and root-cause notes
+The MCP debugging documentation specifically highlights the Inspector as a tool for **interactively testing MCP servers and debugging protocol issues**.
+[https://modelcontextprotocol.io/legacy/tools/debugging](https://modelcontextprotocol.io/legacy/tools/debugging)
 
 ---
 
-## Prerequisites
+# What You Are Testing
 
-You already have your previous lab working:
+You will connect the Inspector to the same MCP server you built previously.
 
-* Your SQLite DB is initialized
-* Your MCP server is running at `http://localhost:3333/mcp`
-* Your server supports JSON-RPC MCP calls (`initialize`, `tools/list`, `tools/call`) from the “fixed server” portion of the prior lab
+Architecture:
+
+```
+MCP Inspector (Client UI)
+        ↓
+MCP Protocol (JSON-RPC)
+        ↓
+Your MCP Server (Node.js)
+        ↓
+SQLite Database
+```
+
+The key idea:
+
+> The Inspector lets you test the **MCP protocol layer directly**, without relying on Copilot or VS Code.
 
 ---
 
-# Part A — Install / Run MCP Inspector (macOS + Windows)
+# Part A — Installing and Running MCP Inspector
 
-## A0) What “Inspector” actually is (important mental model)
+The Inspector is distributed as a Node tool and can be run directly with **npx**.
 
-The Inspector has **two parts**:
+Official documentation:
+[https://modelcontextprotocol.io/docs/tools/inspector](https://modelcontextprotocol.io/docs/tools/inspector)
 
-* **MCPI (Client UI):** a browser-based UI you interact with
-* **MCPP (Proxy):** a local Node server that acts as a *protocol bridge* between the browser UI and the MCP server transports (stdio, SSE, streamable-http)
-
-It is **not** a network proxy/sniffer; it’s a client+bridge so the browser can talk to MCP servers safely. ([[GitHub](https://github.com/modelcontextprotocol/inspector)][3])
+The GitHub repository for the Inspector also describes its architecture and default ports:
+[https://github.com/modelcontextprotocol/inspector](https://github.com/modelcontextprotocol/inspector)
 
 ---
 
-## A1) Requirement: Node version
+## Step A1 — Verify Node
 
-The Inspector repository lists **Node.js: ^22.7.5** as a requirement. ([[GitHub](https://github.com/modelcontextprotocol/inspector)][3])
-
-Check your version:
+The Inspector requires **Node.js 22 or newer**.
 
 ### macOS / Linux
 
@@ -76,50 +113,53 @@ node -v
 npm -v
 ```
 
-If your Node major version is below 22, switch/upgrade to Node 22+ before continuing.
+If your Node version is below 22, install or switch to Node 22 before continuing.
 
 ---
 
-## A2) Start the Inspector (no install)
+## Step A2 — Start the Inspector
 
-The MCP docs say the Inspector runs directly via `npx` without requiring installation. ([[Model Context Protocol](https://modelcontextprotocol.io/docs/tools/inspector)][1])
+Run the Inspector using `npx`.
 
-### macOS / Linux / Windows
+Mac / Linux / Windows:
 
 ```bash
 npx @modelcontextprotocol/inspector
 ```
 
-### Expected output and ports
+This launches two components:
 
-The Inspector repo states:
+| Component | Purpose                                  |
+| --------- | ---------------------------------------- |
+| **MCPI**  | Browser UI                               |
+| **MCPP**  | Local proxy that connects to MCP servers |
 
-* UI (MCPI) defaults to: **[http://localhost:6274/](http://localhost:6274)**
-* Proxy (MCPP) defaults to: **[http://localhost:6277/](http://localhost:6277)** ([[GitHub](https://github.com/modelcontextprotocol/inspector)][3])
+By default:
+
+| Service         | Port                                           |
+| --------------- | ---------------------------------------------- |
+| Inspector UI    | [http://localhost:6274/](http://localhost:6274) |
+| Inspector Proxy | [http://localhost:6277/](http://localhost:6277) |
 
 Open the UI in your browser:
 
-* **[http://localhost:6274/](http://localhost:6274)** ([[GitHub](https://github.com/modelcontextprotocol/inspector)][3])
-
-### 🔐 Important: the session token
-
-The Inspector proxy requires authentication by default and prints a **session token** + a URL with the token prefilled. Use the printed URL (or keep the token handy) so the UI can talk to the proxy. ([[GitHub](https://github.com/modelcontextprotocol/inspector)][3])
+```
+http://localhost:6274
+```
 
 ---
 
-# Part B — Run Your MCP Server (separate terminal)
+# Part B — Run Your MCP Server
 
-Keep Inspector running in one terminal.
+In another terminal, start the MCP server from the previous lab.
 
-In a second terminal, start your MCP server:
-
-```bash
+```
 node mcp-server/server.js
 ```
 
-Expected:
+Expected output:
 
-```text
+```
 MCP server listening on http://localhost:3333/mcp
 ```
 
@@ -127,170 +167,695 @@ MCP server listening on http://localhost:3333/mcp
 
 # Part C — Connect Inspector to Your Server
 
-In the Inspector UI, go to the **Server connection pane**. The docs explicitly call out that this pane lets you select the **transport** and connect. ([[Model Context Protocol](https://modelcontextprotocol.io/docs/tools/inspector)][1])
+In the Inspector UI you will see the **Server Connection panel**.
 
-### C1) Choose the transport
+Set the following values.
 
-Your prior lab uses an HTTP endpoint. In MCP terms, the modern HTTP transport is **Streamable HTTP**. The MCP spec explains Streamable HTTP uses HTTP requests (POST/GET) and can optionally use SSE for streaming/notifications. ([[Model Context Protocol](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports?utm_source=chatgpt.com)][4])
+Transport Type:
 
-So in the Inspector, select:
+```
+Streamable HTTP
+```
 
-* **Transport:** `streamable-http` (or “Streamable HTTP”)
+URL:
 
-### C2) Enter the server URL
+```
+http://localhost:3333/mcp
+```
 
-* **URL:** `http://localhost:3333/mcp`
+Click:
 
-Click **Connect**.
+```
+Reconnect
+```
 
----
+If the connection succeeds you will see the **Connected indicator** at the bottom of the panel.
 
-# Part D — Protocol Forensics (Build Your Transcript)
-
-## D0) Tough concept: JSON-RPC “id” and “method”
-
-MCP messages are JSON-RPC shaped:
-
-* **method** = what the client is requesting (e.g., `initialize`, `tools/list`, `tools/call`)
-* **id** = a correlation key so the client can match a response to a request
-
-Your server must respond with the **same id** for each request, otherwise clients behave unpredictably (timeouts, “stuck initializing,” etc.). (You saw this in the prior lab’s failure mode.)
+The Inspector is now acting as an **MCP client**, just like Copilot did in the previous lab.
 
 ---
 
-## D1) Evidence #1 — Initialize succeeded
+# Important Concept — JSON vs JSON-RPC
 
-Go to the **Notifications pane**.
+You will see JSON messages flowing through the Inspector. It is important to understand the difference between **JSON** and **JSON-RPC**.
 
-The Inspector docs describe this pane as showing:
+### JSON
 
-* logs recorded from the server
-* notifications received from the server ([[Model Context Protocol](https://modelcontextprotocol.io/docs/tools/inspector)][1])
+JSON is simply a **data format**.
 
-Your goal:
+Example JSON:
 
-* capture evidence that an `initialize` exchange occurred successfully (screenshot or pasted log lines)
-
-✅ Save as: `Initialize evidence`
-
----
-
-## D2) Evidence #2 — Tools were discovered
-
-Open the **Tools tab**.
-
-The Inspector docs describe the Tools tab as an area for interacting with tools (and the overall page describes a “feature overview” including the Tools tab). ([[Model Context Protocol](https://modelcontextprotocol.io/docs/tools/inspector)][1])
-
-Your goal:
-
-* find `run_sql_query`
-* click it and view:
-
-  * its description
-  * its input schema (this is your contract)
-
-✅ Save as: `Tools/list evidence` (screenshot of tool + schema)
-
----
-
-## D3) Evidence #3 — Known-good tools/call
-
-From the Tools tab, run `run_sql_query` with:
-
-```json
+```
 {
   "query": "SELECT * FROM services;"
 }
 ```
 
-Your goal:
-
-* capture the returned rows in the Inspector result panel
-
-✅ Save as: `Successful tools/call evidence`
+This is just structured data.
 
 ---
 
-# Part E — Controlled Failures (and How to Explain Them)
+### JSON-RPC
 
-## Failure 1 — SQL syntax error
+JSON-RPC is a **protocol that uses JSON messages to represent remote procedure calls**.
 
-Run:
+Example JSON-RPC request:
 
-```json
+```
 {
-  "query": "SELEC * FROM services;"
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "run_sql_query",
+    "arguments": {
+      "query": "SELECT * FROM services;"
+    }
+  }
 }
 ```
 
-What this proves:
+Key fields:
 
-* your server returns a JSON-RPC error (or a tool error payload) correctly
-* the Inspector surfaces the failure clearly (result panel + notifications)
+| Field     | Meaning                    |
+| --------- | -------------------------- |
+| `jsonrpc` | protocol version           |
+| `method`  | the action being requested |
+| `id`      | request identifier         |
+| `params`  | input arguments            |
 
-✅ Save:
-
-* screenshot of error result
-* 1–2 sentences: “Why it failed”
+MCP is built **on top of JSON-RPC**, which is why your server must respond using the JSON-RPC format rather than arbitrary JSON.
 
 ---
 
-## Failure 2 — Missing required input
+# Part D — Inspect the Tools
 
-Run:
+After connecting, look at the **Tools panel** in the center of the Inspector.
 
-```json
-{}
+Click:
+
+```
+List Tools
 ```
 
-What this proves:
+You should see your tool:
 
-* your tool schema vs server behavior is consistent (or not)
-* you can diagnose “contract mismatch” problems quickly
+```
+run_sql_query
+```
 
-✅ Save:
+This confirms that the Inspector successfully called:
 
-* screenshot of error result
-* 1–2 sentences: “Where the validation happened (UI, server, or both)”
+```
+tools/list
+```
 
----
-
-# Part F — Submit the Forensics Report
-
-Create `mcp-inspector-forensics.md` with:
-
-1. **Connection details**
-
-   * transport selected
-   * URL used
-2. **Initialize evidence**
-
-   * screenshot/log excerpt
-3. **Tool discovery evidence**
-
-   * screenshot of `run_sql_query` schema
-4. **Success call evidence**
-
-   * screenshot of returned rows
-5. **Two failure cases**
-
-   * input sent
-   * screenshot
-   * one-line root cause each
+on your MCP server and received the tool definitions.
 
 ---
 
-## References
+# Part E — Running Tool Calls
 
-* Inspector runs via `npx` and includes a Server connection pane with transport selection, plus Tools + Notifications panes. ([[Model Context Protocol](https://modelcontextprotocol.io/docs/tools/inspector)][1])
-* Inspector architecture (UI + proxy bridge), Node requirement, default ports, and proxy auth token behavior. ([[GitHub](https://github.com/modelcontextprotocol/inspector)][3])
-* Streamable HTTP transport overview in the MCP specification. ([[Model Context Protocol](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports?utm_source=chatgpt.com)][4])
-* MCP Debugging Guide context for Inspector in the debugging toolkit. ([[Model Context Protocol](https://modelcontextprotocol.io/legacy/tools/debugging?utm_source=chatgpt.com)][2])
+Now you will manually execute the tool using the Inspector.
+
+This corresponds to the MCP method:
+
+```
+tools/call
+```
 
 ---
 
+# D3 — Run a Tool Call (Incorrect Input First)
 
-[1]: https://modelcontextprotocol.io/docs/tools/inspector "MCP Inspector - Model Context Protocol"
-[2]: https://modelcontextprotocol.io/legacy/tools/debugging?utm_source=chatgpt.com "Debugging"
-[3]: https://github.com/modelcontextprotocol/inspector "GitHub - modelcontextprotocol/inspector: Visual testing tool for MCP servers · GitHub"
-[4]: https://modelcontextprotocol.io/specification/2025-03-26/basic/transports?utm_source=chatgpt.com "Transports"
+In the right panel, you will see an input box labeled **query**.
+
+First, intentionally enter this:
+
+```
+{
+  "query": "SELECT * FROM services;"
+}
+```
+
+Then click:
+
+```
+Run Tool
+```
+
+You should see an **error** appear in the result panel.
+
+### Why this error happens
+
+The Inspector already knows the schema for the tool argument:
+
+```
+query: string
+```
+
+So the field labeled **query** expects **only the SQL string**.
+
+When you paste this:
+
+```
+{
+  "query": "SELECT * FROM services;"
+}
+```
+
+the Inspector sends something like:
+
+```
+arguments: {
+  query: {
+    query: "SELECT * FROM services;"
+  }
+}
+```
+
+Your server receives:
+
+```
+query = { query: "SELECT * FROM services;" }
+```
+
+Then your server runs:
+
+```
+db.prepare(query).all()
+```
+
+But SQLite expects a **string containing SQL**, not a JSON object.
+
+So SQLite attempts to execute something like:
+
+```
+{ "query": "SELECT * FROM services;" }
+```
+
+which is not valid SQL, producing the error:
+
+```
+SqliteError: unrecognized token
+```
+
+The error appears in red in the Inspector result panel.
+
+---
+
+# D4 — Run the Tool Correctly
+
+Now replace the input with **just the SQL query**:
+
+```
+SELECT * FROM services;
+```
+
+Click:
+
+```
+Run Tool
+```
+
+This time the query should execute successfully.
+
+The tool result should return the rows from the `services` table.
+
+Your MCP server is now successfully handling:
+
+```
+tools/call
+```
+
+requests from the Inspector.
+
+---
+
+# What You Just Proved
+
+Using the MCP Inspector you confirmed that your server correctly supports the MCP lifecycle:
+
+1. **initialize** — connection handshake
+2. **tools/list** — discovery of available tools
+3. **tools/call** — executing a tool
+
+This demonstrates that your server is correctly implementing **MCP over JSON-RPC**, not just a generic HTTP API.
+
+---
+
+# Key Takeaway
+
+The MCP Inspector allows you to debug **protocol-level behavior**.
+
+Instead of guessing whether Copilot is calling your server correctly, you can:
+
+• manually call tools
+• inspect schemas
+• observe errors
+• test inputs directly
+
+This makes the Inspector an essential tool when building or debugging MCP servers.
+
+---
+
+# References
+
+MCP Debugging Guide
+[https://modelcontextprotocol.io/legacy/tools/debugging](https://modelcontextprotocol.io/legacy/tools/debugging)
+
+MCP Inspector Documentation
+[https://modelcontextprotocol.io/docs/tools/inspector](https://modelcontextprotocol.io/docs/tools/inspector)
+
+MCP Inspector GitHub Repository
+[https://github.com/modelcontextprotocol/inspector](https://github.com/modelcontextprotocol/inspector)<html><head></head><body><h1>📘 Follow-Up Lab 1: MCP Inspector “Protocol Forensics”</h1><h2>Lab Goal</h2><p>Use the <strong>MCP Inspector</strong> to directly interact with your MCP server and <strong>observe how the MCP protocol actually works</strong>.</p><p>In the previous lab, GitHub Copilot was the MCP client. In this lab, the <strong>Inspector becomes the client</strong>, allowing you to manually send tool calls and inspect the responses.</p><p>By the end of this lab you will be able to:</p><ol><li><p>Connect directly to an MCP server using the <strong>MCP Inspector</strong></p></li><li><p>Observe the MCP lifecycle handshake</p></li><li><p>Discover tools exposed by a server</p></li><li><p>Manually execute MCP tool calls</p></li><li><p>Diagnose errors by inspecting responses and logs</p></li></ol><p>The MCP debugging documentation specifically highlights the Inspector as a tool for <strong>interactively testing MCP servers and debugging protocol issues</strong>.<br><a href="https://modelcontextprotocol.io/legacy/tools/debugging">https://modelcontextprotocol.io/legacy/tools/debugging</a></p><hr><h1>What You Are Testing</h1><p>You will connect the Inspector to the same MCP server you built previously.</p><p>Architecture:</p><pre><code>MCP Inspector (Client UI)
+        ↓
+MCP Protocol (JSON-RPC)
+        ↓
+Your MCP Server (Node.js)
+        ↓
+SQLite Database
+</code></pre><p>The key idea:</p><blockquote><p>The Inspector lets you test the <strong>MCP protocol layer directly</strong>, without relying on Copilot or VS Code.</p></blockquote><hr><h1>Part A — Installing and Running MCP Inspector</h1><p>The Inspector is distributed as a Node tool and can be run directly with <strong>npx</strong>.</p><p>Official documentation:<br><a href="https://modelcontextprotocol.io/docs/tools/inspector">https://modelcontextprotocol.io/docs/tools/inspector</a></p><p>The GitHub repository for the Inspector also describes its architecture and default ports:<br><a href="https://github.com/modelcontextprotocol/inspector">https://github.com/modelcontextprotocol/inspector</a></p><hr><h2>Step A1 — Verify Node</h2><p>The Inspector requires <strong>Node.js 22 or newer</strong>.</p><h3>macOS / Linux</h3><pre><code class="language-bash">node -v
+npm -v
+</code></pre><h3>Windows (PowerShell)</h3><pre><code class="language-powershell">node -v
+npm -v
+</code></pre><p>If your Node version is below 22, install or switch to Node 22 before continuing.</p><hr><h2>Step A2 — Start the Inspector</h2><p>Run the Inspector using <code inline="">npx</code>.</p><p>Mac / Linux / Windows:</p><pre><code class="language-bash">npx @modelcontextprotocol/inspector
+</code></pre><p>This launches two components:</p>
+Component | Purpose
+-- | --
+MCPI | Browser UI
+MCPP | Local proxy that connects to MCP servers
+
+<p>MCP is built <strong>on top of JSON-RPC</strong>, which is why your server must respond using the JSON-RPC format rather than arbitrary JSON.</p><hr><h1>Part D — Inspect the Tools</h1><p>After connecting, look at the <strong>Tools panel</strong> in the center of the Inspector.</p><p>Click:</p><pre><code>List Tools
+</code></pre><p>You should see your tool:</p><pre><code>run_sql_query
+</code></pre><p>This confirms that the Inspector successfully called:</p><pre><code>tools/list
+</code></pre><p>on your MCP server and received the tool definitions.</p><hr><h1>Part E — Running Tool Calls</h1><p>Now you will manually execute the tool using the Inspector.</p><p>This corresponds to the MCP method:</p><pre><code>tools/call
+</code></pre><hr><h1>D3 — Run a Tool Call (Incorrect Input First)</h1><p>In the right panel, you will see an input box labeled <strong>query</strong>.</p><p>First, intentionally enter this:</p><pre><code>{
+  "query": "SELECT * FROM services;"
+}
+</code></pre><p>Then click:</p><pre><code>Run Tool
+</code></pre><p>You should see an <strong>error</strong> appear in the result panel.</p><h3>Why this error happens</h3><p>The Inspector already knows the schema for the tool argument:</p><pre><code>query: string
+</code></pre><p>So the field labeled <strong>query</strong> expects <strong>only the SQL string</strong>.</p><p>When you paste this:</p><pre><code>{
+  "query": "SELECT * FROM services;"
+}
+</code></pre><p>the Inspector sends something like:</p><pre><code>arguments: {
+  query: {
+    query: "SELECT * FROM services;"
+  }
+}
+</code></pre><p>Your server receives:</p><pre><code>query = { query: "SELECT * FROM services;" }
+</code></pre><p>Then your server runs:</p><pre><code>db.prepare(query).all()
+</code></pre><p>But SQLite expects a <strong>string containing SQL</strong>, not a JSON object.</p><p>So SQLite attempts to execute something like:</p><pre><code>{ "query": "SELECT * FROM services;" }
+</code></pre><p>which is not valid SQL, producing the error:</p><pre><code>SqliteError: unrecognized token
+</code></pre><p>The error appears in red in the Inspector result panel.</p><hr><h1>D4 — Run the Tool Correctly</h1><p>Now replace the input with <strong>just the SQL query</strong>:</p><pre><code>SELECT * FROM services;
+</code></pre><p>Click:</p><pre><code>Run Tool
+</code></pre><p>This time the query should execute successfully.</p><p>The tool result should return the rows from the <code inline="">services</code> table.</p><p>Your MCP server is now successfully handling:</p><pre><code>tools/call
+</code></pre><p>requests from the Inspector.</p><hr><h1>What You Just Proved</h1><p>Using the MCP Inspector you confirmed that your server correctly supports the MCP lifecycle:</p><ol><li><p><strong>initialize</strong> — connection handshake</p></li><li><p><strong>tools/list</strong> — discovery of available tools</p></li><li><p><strong>tools/call</strong> — executing a tool</p></li></ol><p>This demonstrates that your server is correctly implementing <strong>MCP over JSON-RPC</strong>, not just a generic HTTP API.</p><hr><h1>Key Takeaway</h1><p>The MCP Inspector allows you to debug <strong>protocol-level behavior</strong>.</p><p>Instead of guessing whether Copilot is calling your server correctly, you can:</p><p>• manually call tools<br>• inspect schemas<br>• observe errors<br>• test inputs directly</p><p>This makes the Inspector an essential tool when building or debugging MCP servers.</p><hr><h1>References</h1><p>MCP Debugging Guide<br><a href="https://modelcontextprotocol.io/legacy/tools/debugging">https://modelcontextprotocol.io/legacy/tools/debugging</a></p><p>MCP Inspector Documentation<br><a href="https://modelcontextprotocol.io/docs/tools/inspector">https://modelcontextprotocol.io/docs/tools/inspector</a></p><p>MCP Inspector GitHub Repository<br><a href="https://github.com/modelcontextprotocol/inspector">https://github.com/modelcontextprotocol/inspector</a></p></body></html># 📘 Follow-Up Lab 1: MCP Inspector “Protocol Forensics”
+
+## Lab Goal
+
+Use the **MCP Inspector** to directly interact with your MCP server and **observe how the MCP protocol actually works**.
+
+In the previous lab, GitHub Copilot was the MCP client. In this lab, the **Inspector becomes the client**, allowing you to manually send tool calls and inspect the responses.
+
+By the end of this lab you will be able to:
+
+1. Connect directly to an MCP server using the **MCP Inspector**
+2. Observe the MCP lifecycle handshake
+3. Discover tools exposed by a server
+4. Manually execute MCP tool calls
+5. Diagnose errors by inspecting responses and logs
+
+The MCP debugging documentation specifically highlights the Inspector as a tool for **interactively testing MCP servers and debugging protocol issues**.
+[https://modelcontextprotocol.io/legacy/tools/debugging](https://modelcontextprotocol.io/legacy/tools/debugging)
+
+---
+
+# What You Are Testing
+
+You will connect the Inspector to the same MCP server you built previously.
+
+Architecture:
+
+```
+MCP Inspector (Client UI)
+        ↓
+MCP Protocol (JSON-RPC)
+        ↓
+Your MCP Server (Node.js)
+        ↓
+SQLite Database
+```
+
+The key idea:
+
+> The Inspector lets you test the **MCP protocol layer directly**, without relying on Copilot or VS Code.
+
+---
+
+# Part A — Installing and Running MCP Inspector
+
+The Inspector is distributed as a Node tool and can be run directly with **npx**.
+
+Official documentation:
+[https://modelcontextprotocol.io/docs/tools/inspector](https://modelcontextprotocol.io/docs/tools/inspector)
+
+The GitHub repository for the Inspector also describes its architecture and default ports:
+[https://github.com/modelcontextprotocol/inspector](https://github.com/modelcontextprotocol/inspector)
+
+---
+
+## Step A1 — Verify Node
+
+The Inspector requires **Node.js 22 or newer**.
+
+### macOS / Linux
+
+```bash
+node -v
+npm -v
+```
+
+### Windows (PowerShell)
+
+```powershell
+node -v
+npm -v
+```
+
+If your Node version is below 22, install or switch to Node 22 before continuing.
+
+---
+
+## Step A2 — Start the Inspector
+
+Run the Inspector using `npx`.
+
+Mac / Linux / Windows:
+
+```bash
+npx @modelcontextprotocol/inspector
+```
+
+This launches two components:
+
+| Component | Purpose                                  |
+| --------- | ---------------------------------------- |
+| **MCPI**  | Browser UI                               |
+| **MCPP**  | Local proxy that connects to MCP servers |
+
+By default:
+
+| Service         | Port                                           |
+| --------------- | ---------------------------------------------- |
+| Inspector UI    | [http://localhost:6274/](http://localhost:6274) |
+| Inspector Proxy | [http://localhost:6277/](http://localhost:6277) |
+
+Open the UI in your browser:
+
+```
+http://localhost:6274
+```
+
+---
+
+# Part B — Run Your MCP Server
+
+In another terminal, start the MCP server from the previous lab.
+
+```
+node mcp-server/server.js
+```
+
+Expected output:
+
+```
+MCP server listening on http://localhost:3333/mcp
+```
+
+---
+
+# Part C — Connect Inspector to Your Server
+
+In the Inspector UI you will see the **Server Connection panel**.
+
+Set the following values.
+
+Transport Type:
+
+```
+Streamable HTTP
+```
+
+URL:
+
+```
+http://localhost:3333/mcp
+```
+
+Click:
+
+```
+Reconnect
+```
+
+If the connection succeeds you will see the **Connected indicator** at the bottom of the panel.
+
+The Inspector is now acting as an **MCP client**, just like Copilot did in the previous lab.
+
+---
+
+# Important Concept — JSON vs JSON-RPC
+
+You will see JSON messages flowing through the Inspector. It is important to understand the difference between **JSON** and **JSON-RPC**.
+
+### JSON
+
+JSON is simply a **data format**.
+
+Example JSON:
+
+```
+{
+  "query": "SELECT * FROM services;"
+}
+```
+
+This is just structured data.
+
+---
+
+### JSON-RPC
+
+JSON-RPC is a **protocol that uses JSON messages to represent remote procedure calls**.
+
+Example JSON-RPC request:
+
+```
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "run_sql_query",
+    "arguments": {
+      "query": "SELECT * FROM services;"
+    }
+  }
+}
+```
+
+Key fields:
+
+| Field     | Meaning                    |
+| --------- | -------------------------- |
+| `jsonrpc` | protocol version           |
+| `method`  | the action being requested |
+| `id`      | request identifier         |
+| `params`  | input arguments            |
+
+MCP is built **on top of JSON-RPC**, which is why your server must respond using the JSON-RPC format rather than arbitrary JSON.
+
+---
+
+# Part D — Inspect the Tools
+
+After connecting, look at the **Tools panel** in the center of the Inspector.
+
+Click:
+
+```
+List Tools
+```
+
+You should see your tool:
+
+```
+run_sql_query
+```
+
+This confirms that the Inspector successfully called:
+
+```
+tools/list
+```
+
+on your MCP server and received the tool definitions.
+
+---
+
+# Part E — Running Tool Calls
+
+Now you will manually execute the tool using the Inspector.
+
+This corresponds to the MCP method:
+
+```
+tools/call
+```
+
+---
+
+# D3 — Run a Tool Call (Incorrect Input First)
+
+In the right panel, you will see an input box labeled **query**.
+
+First, intentionally enter this:
+
+```
+{
+  "query": "SELECT * FROM services;"
+}
+```
+
+Then click:
+
+```
+Run Tool
+```
+
+You should see an **error** appear in the result panel.
+
+### Why this error happens
+
+The Inspector already knows the schema for the tool argument:
+
+```
+query: string
+```
+
+So the field labeled **query** expects **only the SQL string**.
+
+When you paste this:
+
+```
+{
+  "query": "SELECT * FROM services;"
+}
+```
+
+the Inspector sends something like:
+
+```
+arguments: {
+  query: {
+    query: "SELECT * FROM services;"
+  }
+}
+```
+
+Your server receives:
+
+```
+query = { query: "SELECT * FROM services;" }
+```
+
+Then your server runs:
+
+```
+db.prepare(query).all()
+```
+
+But SQLite expects a **string containing SQL**, not a JSON object.
+
+So SQLite attempts to execute something like:
+
+```
+{ "query": "SELECT * FROM services;" }
+```
+
+which is not valid SQL, producing the error:
+
+```
+SqliteError: unrecognized token
+```
+
+The error appears in red in the Inspector result panel.
+
+---
+
+# D4 — Run the Tool Correctly
+
+Now replace the input with **just the SQL query**:
+
+```
+SELECT * FROM services;
+```
+
+Click:
+
+```
+Run Tool
+```
+
+This time the query should execute successfully.
+
+The tool result should return the rows from the `services` table.
+
+Your MCP server is now successfully handling:
+
+```
+tools/call
+```
+
+requests from the Inspector.
+
+---
+
+# What You Just Proved
+
+Using the MCP Inspector you confirmed that your server correctly supports the MCP lifecycle:
+
+1. **initialize** — connection handshake
+2. **tools/list** — discovery of available tools
+3. **tools/call** — executing a tool
+
+This demonstrates that your server is correctly implementing **MCP over JSON-RPC**, not just a generic HTTP API.
+
+---
+
+# Key Takeaway
+
+The MCP Inspector allows you to debug **protocol-level behavior**.
+
+Instead of guessing whether Copilot is calling your server correctly, you can:
+
+• manually call tools
+• inspect schemas
+• observe errors
+• test inputs directly
+
+This makes the Inspector an essential tool when building or debugging MCP servers.
+
+---
+
+# References
+
+MCP Debugging Guide
+[https://modelcontextprotocol.io/legacy/tools/debugging](https://modelcontextprotocol.io/legacy/tools/debugging)
+
+MCP Inspector Documentation
+[https://modelcontextprotocol.io/docs/tools/inspector](https://modelcontextprotocol.io/docs/tools/inspector)
+
+MCP Inspector GitHub Repository
+[https://github.com/modelcontextprotocol/inspector](https://github.com/modelcontextprotocol/inspector)
