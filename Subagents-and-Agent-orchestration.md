@@ -384,7 +384,7 @@ Use the plan’s **file assignments** to determine parallelization:
 
 Output your execution plan like this:
 
-```
+
 ## Execution Plan
 
 ### Phase 1: Contracts (sequential)
@@ -414,7 +414,7 @@ Output your execution plan like this:
 ### Phase 4: Tests (parallel-safe, depends on Phase 3)
 - Task 4.1: Add widget tests → Tester
   Files: src/components/widgets/__tests__/*.test.jsx
-```
+
 
 (Your actual file list will come from `docs/plan.md` and `docs/architecture.md`.)
 
