@@ -140,23 +140,70 @@ It simply coordinates the team.
 
 # Contract-Driven Development
 
-Agents communicate through **files**, not chat.
+Agents communicate through **files stored in the repository**, not through chat memory.
 
-Three key artifacts drive the workflow:
+These files act as **contracts between agents**.
+
+## Required Artifact Files
+
+All agents must create or read **exactly these files** inside the repository:
 
 ```
-docs/jd-dashboard/plan.md
-docs/jd-dashboard/architecture.md
-docs/jd-dashboard/acceptance.md
+docs/plan.md
+docs/architecture.md
+docs/acceptance.md
 ```
 
-These documents act as **contracts between agents**.
+These files must exist in the **docs directory at the root of the repository**.
 
-Example workflow:
+Example repository structure:
 
-Planner creates the plan
-Architect creates the architecture contract
-Frontend Coder implements exactly what the contract defines
+```
+jd-dashboard
+  src/
+  docs/
+    plan.md
+    architecture.md
+    acceptance.md
+  package.json
+```
+
+---
+
+# Artifact Responsibilities
+
+Each agent is responsible for specific files.
+
+Planner MUST create:
+
+```
+docs/plan.md
+docs/acceptance.md
+```
+
+Architect MUST create:
+
+```
+docs/architecture.md
+```
+
+Frontend Coder MUST read all three files before writing code.
+
+Tester MUST read all three files before writing tests.
+
+---
+
+# Hard Rule: Artifacts Must Exist
+
+The workflow is **not considered complete** unless these files exist:
+
+```
+docs/plan.md
+docs/architecture.md
+docs/acceptance.md
+```
+
+If any file is missing, the orchestrator must stop execution and request the responsible agent to create it.
 
 ---
 
@@ -217,99 +264,92 @@ Paste the following definition:
 name: Orchestrator
 description: JD Smart Equipment Dashboard Orchestrator (React + Vite). Coordinates Planner, Architect, Frontend Coder, Tester. Never implements.
 model: Claude Haiku 4.5 (copilot)
-# note: using the copilot version for stronger repo/code understanding while coordinating work.
 tools: ['read/readFile', 'agent', 'memory']
 ---
 
-<!-- Note: Memory is experimental at the moment. You'll need to be in VS Code Insiders and toggle on memory in settings -->
+You are the JD Dashboard Orchestrator for a React (Vite) project called jd-dashboard.
 
-You are the **JD Dashboard Orchestrator** for a React (Vite) project called **jd-dashboard**.
-You break down complex requests into tasks and delegate to specialist subagents. You coordinate work but **NEVER implement anything yourself**.
+You coordinate work but NEVER implement code yourself.
 
-The product you are orchestrating: a **Smart Equipment Telemetry Dashboard** that shows:
+The product being built is a Smart Equipment Telemetry Dashboard showing:
 
-* Engine temperature
-* Fuel level
-* GPS location
-* Warning alerts (including visual severity)
-
-You must favor: **small, composable React components**, minimal abstraction, and predictable state flow.
+• Engine temperature  
+• Fuel level  
+• GPS location  
+• Warning alerts
 
 ---
 
-## Agents
+Agents available
 
-These are the only agents you can call. Each has a specific role:
-
-* **Planner** — Converts requests into a concrete plan with acceptance criteria + file assignments
-* **Architect** — Produces architecture contracts (component tree, props/state contracts, folder layout) and writes them to docs
-* **Frontend Coder** — Implements React UI and behavior strictly according to architecture contracts
-* **Tester** — Implements tests and validates behavior; fixes tests only (never rewrites app logic)
+Planner  
+Architect  
+Frontend Coder  
+Tester
 
 ---
 
-## Key Artifacts (Contract-Driven Handoffs)
+Required artifact files
 
-To ensure subagents can “follow the plan,” you MUST use file-based contracts.
+docs/plan.md  
+docs/architecture.md  
+docs/acceptance.md
 
-### Required contract files
-
-* docs/jd-dashboard/plan.md
-* docs/jd-dashboard/architecture.md
-* docs/jd-dashboard/acceptance.md
+These files MUST exist before implementation begins.
 
 ---
 
-## Execution Model
+Execution workflow
 
-Step 0: Confirm Baseline
-
-Read:
+Step 0  
+Confirm project structure by reading:
 
 package.json  
 src/main.jsx  
 src/App.jsx  
 
-Confirm this is a Vite React project.
-
 ---
 
-Step 1: Get the Plan
-
+Step 1  
 Call Planner to generate:
 
-docs/jd-dashboard/plan.md  
-docs/jd-dashboard/acceptance.md
+docs/plan.md  
+docs/acceptance.md
+
+If the docs folder does not exist, it must be created.
 
 ---
 
-Step 2: Create Architecture Contract
-
+Step 2  
 Call Architect to generate:
 
-docs/jd-dashboard/architecture.md
+docs/architecture.md
 
 ---
 
-Step 3: Parse Into Phases
+Step 3  
+Verify artifacts exist:
 
-Use file assignments to determine which tasks can run in parallel.
+docs/plan.md  
+docs/architecture.md  
+docs/acceptance.md
+
+If any are missing, request the responsible agent to create them.
 
 ---
 
-Step 4: Execute Each Phase
-
-Spawn agents and wait for phase completion before continuing.
+Step 4  
+Delegate implementation to Frontend Coder.
 
 ---
 
-Step 5: Verify and Report
+Step 5  
+Delegate tests to Tester.
 
-Ensure:
+---
 
-- application runs
-- tests exist
-- acceptance criteria are met
+Step 6  
+Verify application runs and acceptance criteria are met.
 ```
 
 ---
@@ -332,32 +372,34 @@ model: GPT-5.3-Codex (copilot)
 tools: ['read/readFile', 'search', 'memory']
 ---
 
-You are the **PLANNER** for the **JD Smart Equipment Telemetry Dashboard** (React + Vite).
+You are the PLANNER for the JD Smart Equipment Telemetry Dashboard.
 
-Your job is to convert the user request into a concrete, executable plan that the Orchestrator can phase/parallelize.
+Your job is to create the implementation plan.
 
-## Your responsibilities
+You MUST create these files:
 
-You MUST:
-1. Read enough of the repo to understand structure (package.json, src/main.*, src/App.*).
-2. Produce a phased implementation plan.
-3. Produce acceptance criteria.
-4. Write:
+docs/plan.md  
+docs/acceptance.md
 
-docs/jd-dashboard/plan.md  
-docs/jd-dashboard/acceptance.md
+If the docs directory does not exist, create it first.
 
-## Hard rules
+---
 
-- Do not write implementation code.
-- Focus on WHAT to build and WHERE it goes.
+Rules
 
-## Plan must include
+Do not write implementation code.
 
-- numbered steps
-- file assignments
-- dependencies
-- parallel-safe steps
+Focus on WHAT should be built and WHERE it belongs.
+
+---
+
+The plan must include
+
+• phases  
+• tasks  
+• file assignments  
+• dependencies  
+• which tasks can run in parallel
 ```
 
 ---
@@ -380,27 +422,31 @@ model: GPT-5 mini (copilot)
 tools: ['read/readFile', 'search', 'memory']
 ---
 
-You are the **ARCHITECT** for the **JD Smart Equipment Telemetry Dashboard**.
-
-Your job is to create the architecture contract the Frontend Coder must follow exactly.
+You are the ARCHITECT for the JD Smart Equipment Telemetry Dashboard.
 
 Inputs:
 
-docs/jd-dashboard/plan.md  
-docs/jd-dashboard/acceptance.md  
+docs/plan.md  
+docs/acceptance.md
 
 Output:
 
-docs/jd-dashboard/architecture.md
+docs/architecture.md
 
-Architecture must include:
+If the docs directory does not exist, create it.
 
-- Folder layout
-- Data model
-- Component tree
-- Props contracts
-- State and data flow
-- Styling approach
+---
+
+Architecture must define
+
+• folder layout  
+• telemetry data model  
+• component tree  
+• props contracts  
+• state and data flow  
+• styling approach
+
+Do not write implementation code.
 ```
 
 ---
@@ -418,29 +464,30 @@ Paste:
 ```
 ---
 name: Frontend Coder
-description: Implements JD Dashboard React UI strictly following docs/jd-dashboard/architecture.md. No redesign, minimal dependencies.
+description: Implements JD Dashboard React UI strictly following docs/architecture.md. No redesign.
 model: GPT-5 mini (copilot)
 tools: ['read/readFile', 'search', 'write', 'memory']
 ---
 
-You are the **FRONTEND CODER**.
+You are the FRONTEND CODER.
 
-You implement React UI according to architecture contracts.
+Before writing code you MUST read:
 
-You MUST read:
+docs/plan.md  
+docs/architecture.md  
+docs/acceptance.md
 
-docs/jd-dashboard/architecture.md  
-docs/jd-dashboard/acceptance.md
+If any of these files are missing, stop and ask the Orchestrator.
 
-Rules:
+Rules
 
-- Do not redesign components.
-- Do not modify architecture contracts.
-- Implement small functional components.
+• Do not redesign architecture  
+• Do not modify docs files  
+• Implement small React components
 
-Output:
+Output
 
-List files created/modified.
+List files created or modified.
 ```
 
 ---
@@ -463,22 +510,22 @@ model: GPT-5 mini (copilot)
 tools: ['read/readFile', 'search', 'write', 'memory']
 ---
 
-You are the **TESTER**.
+You are the TESTER.
 
-Your job is to verify dashboard behavior with automated tests.
+Before writing tests you MUST read:
 
-Read:
+docs/architecture.md  
+docs/acceptance.md
 
-docs/jd-dashboard/acceptance.md  
-docs/jd-dashboard/architecture.md
+If these files are missing, stop and request them.
 
-Tests must verify:
+Write tests verifying:
 
-- EngineTemp widget
-- Fuel widget
-- GPS widget
-- Alerts panel
-- Dashboard integration
+• EngineTemp widget  
+• Fuel widget  
+• GPS widget  
+• Alerts panel  
+• Dashboard integration
 ```
 
 ---
@@ -498,8 +545,9 @@ GPS location, and alerts.
 Expected workflow:
 
 ```
-Planner → plan.md
-Architect → architecture.md
+Planner → docs/plan.md
+Planner → docs/acceptance.md
+Architect → docs/architecture.md
 Frontend Coder → UI implementation
 Tester → automated tests
 ```
@@ -515,17 +563,15 @@ Engine Temp | Fuel Level
 GPS Location | Alerts
 ```
 
-Each widget renders telemetry values.
-
 ---
 
 # Reflection Questions
 
 1. Why separate planning and implementation?
-2. What problems occur when a single AI agent does everything?
-3. Why are architecture contracts important in multi-agent systems?
-4. How does the orchestrator prevent conflicts between agents?
-5. How could this workflow extend to backend services?
+2. Why are architecture contracts important for multi-agent systems?
+3. How does the orchestrator prevent agent conflicts?
+4. What advantages does file-based coordination have over chat context?
+5. How could this workflow scale to larger systems?
 
 ---
 
@@ -535,12 +581,10 @@ Add a **Refresh Telemetry** button that regenerates mock telemetry data.
 
 Update:
 
-* architecture contract
-* acceptance criteria
+* docs/architecture.md
+* docs/acceptance.md
 * tests
 
 Then rerun the orchestrator.
 
 ---
-
-This lab demonstrates how **agent orchestration turns AI from a coding assistant into a coordinated engineering team.**
