@@ -1,6 +1,14 @@
 # Hands-On Lab
 
-# Building a Smart Equipment Telemetry Dashboard with Copilot Agents
+# Building a Smart Equipment Telemetry Dashboard with Copilot Subagents
+
+The following diagram shows how subagents work. The main agent receives your task, delegates subtasks to one or more subagents that each run in their own context window, and then combines the results:
+
+
+<img width="956" height="462" alt="Screenshot 2026-03-04 at 1 38 03 PM" src="https://github.com/user-attachments/assets/d713aa8d-2220-4fc9-af31-fa43d5a5f494" />
+
+Subagents are blocking relative to the main agent: the main agent waits for subagent results before continuing. VS Code may run multiple subagents concurrently (in parallel) and then returns all results; only after those results are available does the main agent proceed.
+
 
 ## Overview
 
@@ -214,7 +222,7 @@ Create a React + Vite project.
 ```
 npx create-vite jd-dashboard --template react
 cd jd-dashboard
-npm install # you probably do not need to run this 
+npm install # you probably do not need to run this command
 code .
 ```
 
@@ -231,13 +239,14 @@ jd-dashboard
 
 # Step 2 — Create the Agents Folder
 
-Create a directory:
+Create a directory, this is where we will define our custom agents.  VS Code detects any .md files in the .github/agents folder of your workspace as custom agents.
 
+Custom agent files are Markdown files and use the .agent.md extension:
 ```
 .github/agents
 ```
 
-Inside create:
+Inside that folder create:
 
 ```
 .agents/orchestrator.agent.md
@@ -257,7 +266,10 @@ Create the file:
 .agents/orchestrator.agent.md
 ```
 
-Paste the following definition:
+Custom agents have an optional header, and then a required body  which contains the custom agent implementation, formatted as Markdown. This is where you provide specific prompts, guidelines, or any other relevant information that you want the AI to follow when in this custom agent.
+
+
+Paste the following definition - notice the header and body:
 
 ```
 ---
@@ -268,7 +280,7 @@ model: Claude Haiku 4.5 (copilot)
 tools: ['read/readFile', 'agent', 'memory']
 ---
 
-<!-- Note: Memory is experimental at the moment. You'll need to be in VS Code Insiders and toggle on memory in settings -->
+<!-- Note: Memory is experimental at the moment. You'll need to search in vscode settings for copilotmemory and toggle it on -->
 
 You are the **JD Dashboard Orchestrator** for a React (Vite) project called **jd-dashboard**.
 You break down complex requests into tasks and delegate to specialist subagents. You coordinate work but **NEVER implement anything yourself**.
