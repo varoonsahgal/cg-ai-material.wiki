@@ -246,24 +246,24 @@ Custom agent files are Markdown files and use the .agent.md extension:
 .github/agents
 ```
 
-Inside that folder create:
+Inside that agents folder create these files:
 
 ```
-.agents/orchestrator.agent.md
-.agents/planner.agent.md
-.agents/architect.agent.md
-.agents/frontend-coder.agent.md
-.agents/tester.agent.md
+orchestrator.agent.md
+planner.agent.md
+architect.agent.md
+frontend-coder.agent.md
+tester.agent.md
 ```
 
 ---
 
 # Step 3 — Orchestrator Agent
 
-Create the file:
+Create the file if you have not already:
 
 ```
-.agents/orchestrator.agent.md
+.github/agents/orchestrator.agent.md
 ```
 
 Custom agents have an optional header, and then a required body  which contains the custom agent implementation, formatted as Markdown. This is where you provide specific prompts, guidelines, or any other relevant information that you want the AI to follow when in this custom agent.
