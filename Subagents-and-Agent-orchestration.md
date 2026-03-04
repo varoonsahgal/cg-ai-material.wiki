@@ -565,7 +565,7 @@ Summarize deliverables, files, and what to run locally.
 Create:
 
 ```
-.agents/planner.agent.md
+.github/agents/planner.agent.md
 ```
 
 Paste:
@@ -673,7 +673,7 @@ For each phase:
 Create:
 
 ```
-.agents/architect.agent.md
+.github/agents/architect.agent.md
 ```
 
 Paste:
@@ -762,7 +762,7 @@ Provide a table mapping each major file → purpose, e.g.
 Create:
 
 ```
-.agents/frontend-coder.agent.md
+.github/agents/frontend-coder.agent.md
 ```
 
 Paste:
@@ -817,7 +817,7 @@ When you finish a task, provide:
 Create:
 
 ```
-.agents/tester.agent.md
+.github/agents/tester.agent.md
 ```
 
 Paste:
