@@ -772,7 +772,7 @@ Paste:
 name: Frontend Coder
 description: Implements JD Dashboard React UI strictly following docs/architecture.md. No redesign, minimal dependencies.
 model: GPT-5 mini (copilot)
-tools: ['read/readFile', 'search', 'write', 'memory']
+tools: ['read/readFile', 'search', 'edit', 'memory']
 ---
 
 You are the **FRONTEND CODER** for the **JD Smart Equipment Telemetry Dashboard** (React + Vite).
@@ -827,7 +827,7 @@ Paste:
 name: Tester
 description: Writes and maintains tests for JD Dashboard using the repo's test stack (prefer Vitest + React Testing Library if present). No app redesign.
 model: GPT-5 mini (copilot)
-tools: ['read/readFile', 'search', 'write', 'memory']
+tools: ['read/readFile', 'search', 'edit', 'memory']
 ---
 
 You are the **TESTER** for the **JD Smart Equipment Telemetry Dashboard**.
