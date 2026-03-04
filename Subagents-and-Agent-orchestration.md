@@ -871,15 +871,16 @@ When you finish:
 
 # Step 8 — Run the Orchestrator
 
-Open Copilot Chat and run:
+Open Copilot Chat and select the Orchestrator custom agent:
+<img width="545" height="317" alt="Screenshot 2026-03-04 at 2 59 47 PM" src="https://github.com/user-attachments/assets/f8cdace6-b801-40b2-ae02-3ea695dee6ca" />
+
+Then, in chat you can simply type something like
 
 ```
-@Orchestrator
-
-Build a Smart Equipment Telemetry Dashboard
-showing engine temperature, fuel level,
-GPS location, and alerts.
+start working
 ```
+
+You don't need a bunch of details here because it already has all the info it needs in the markdown file itself.
 
 Expected workflow:
 
