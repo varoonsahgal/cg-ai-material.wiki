@@ -214,7 +214,7 @@ Create a React + Vite project.
 ```
 npx create-vite jd-dashboard --template react
 cd jd-dashboard
-npm install
+npm install # you probably do not need to run this 
 code .
 ```
 
@@ -234,7 +234,7 @@ jd-dashboard
 Create a directory:
 
 ```
-.agents/
+.github/agents
 ```
 
 Inside create:
