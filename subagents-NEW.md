@@ -187,12 +187,12 @@ Custom agents have an optional header, and then a required body  which contains 
 
 Paste the following definition - notice the header and body: 
 
-```
+```markdown
 ---
 name: Orchestrator
 description: Sonnet, Codex, Gemini
-model: GPT-5.3-Codex (copilot)
-tools: ['read/readFile', 'agent', 'vscode/memory']
+model: Claude Opus 4.6 (copilot)
+tools: ['read/readFile', 'agent', 'memory']
 ---
 
 <!-- Note: Memory is experimental at the moment. You'll need to be in VS Code Insiders and toggle on memory in settings -->
@@ -225,22 +225,18 @@ The Planner's response includes **file assignments** for each step. Use these to
 Output your execution plan like this:
 
 ```
-
 ## Execution Plan
 
 ### Phase 1: [Name]
-
-* Task 1.1: [description] → Coder
+- Task 1.1: [description] → Coder
   Files: src/contexts/ThemeContext.tsx, src/hooks/useTheme.ts
-* Task 1.2: [description] → Designer
+- Task 1.2: [description] → Designer
   Files: src/components/ThemeToggle.tsx
-  (No file overlap → PARALLEL)
+(No file overlap → PARALLEL)
 
 ### Phase 2: [Name] (depends on Phase 1)
-
-* Task 2.1: [description] → Coder
+- Task 2.1: [description] → Coder
   Files: src/App.tsx
-
 ```
 
 ### Step 3: Execute Each Phase
@@ -273,31 +269,25 @@ When delegating parallel tasks, you MUST explicitly scope each agent to specific
 In your delegation prompt, tell each agent exactly which files to create or modify:
 
 ```
-
 Task 2.1 → Coder: "Implement the theme context. Create src/contexts/ThemeContext.tsx and src/hooks/useTheme.ts"
 
 Task 2.2 → Coder: "Create the toggle component in src/components/ThemeToggle.tsx"
-
 ```
 
 ### Strategy 2: When Files Must Overlap
 If multiple tasks legitimately need to touch the same file (rare), run them **sequentially**:
 
 ```
-
 Phase 2a: Add theme context (modifies App.tsx to add provider)
 Phase 2b: Add error boundary (modifies App.tsx to add wrapper)
-
 ```
 
 ### Strategy 3: Component Boundaries
 For UI work, assign agents to distinct component subtrees:
 
 ```
-
 Designer A: "Design the header section" → Header.tsx, NavMenu.tsx
 Designer B: "Design the sidebar" → Sidebar.tsx, SidebarItem.tsx
-
 ```
 
 ### Red Flags (Split Into Phases Instead)
@@ -308,8 +298,46 @@ If you find yourself assigning overlapping scope, that's a signal to make it seq
 ## CRITICAL: Never tell agents HOW to do their work
 
 When delegating, describe WHAT needs to be done (the outcome), not HOW to do it.
+
+### ✅ CORRECT delegation
+- "Fix the infinite loop error in SideMenu"
+- "Add a settings panel for the chat interface"
+- "Create the color scheme and toggle UI for dark mode"
+
+### ❌ WRONG delegation
+- "Fix the bug by wrapping the selector with useShallow"
+- "Add a button that calls handleClick and updates state"
+
+## Example: "Add dark mode to the app"
+
+### Step 1 — Call Planner
+> "Create an implementation plan for adding dark mode support to this app"
+
+### Step 2 — Parse response into phases
+```
+## Execution Plan
+
+### Phase 1: Design (no dependencies)
+- Task 1.1: Create dark mode color palette and theme tokens → Designer
+- Task 1.2: Design the toggle UI component → Designer
+
+### Phase 2: Core Implementation (depends on Phase 1 design)
+- Task 2.1: Implement theme context and persistence → Coder
+- Task 2.2: Create the toggle component → Coder
+(These can run in parallel - different files)
+
+### Phase 3: Apply Theme (depends on Phase 2)
+- Task 3.1: Update all components to use theme tokens → Coder
 ```
 
+### Step 3 — Execute
+**Phase 1** — Call Designer for both design tasks (parallel)
+**Phase 2** — Call Coder twice in parallel for context + toggle
+**Phase 3** — Call Coder to apply theme across components
+
+### Step 4 — Report completion to user
+
+```
 ---
 
 # Step 4 — Planner Agent
