@@ -288,13 +288,25 @@ Open Copilot Chat and select the **Orchestrator** custom agent.
 
 <img width="545" height="317" alt="Screenshot 2026-03-04 at 2 59 47 PM" src="https://github.com/user-attachments/assets/f8cdace6-b801-40b2-ae02-3ea695dee6ca" />
 
-Then simply type:
+Then simply prompt:
 
 ```
-start working
+Build a JD-style Smart Equipment Telemetry Dashboard in this React (Vite) repo.
+
+Requirements:
+- Dashboard UI with four widgets:
+  - Engine temperature: show value + unit; warning state above a threshold
+  - Fuel level: show percentage; warning state below a threshold
+  - GPS location: show lat/long + “last updated” time for location
+  - Alerts panel: empty state + multiple alerts; severity levels info/warn/critical with clear visual indicators
+- Use mock telemetry data (no backend).
+- Keep components small and composable, minimal abstraction, predictable state flow.
+- Handle missing values gracefully (“—” / “Unknown”).
+- Include an overall “Last updated” timestamp for the dashboard.
+
 ```
 
-You don't need to provide detailed instructions.
+You don't need to provide detailed instructions on which agents to call (our MOCK dev team)...
 
 The Orchestrator already knows how to coordinate the team.
 
@@ -323,11 +335,17 @@ GPS Location | Alerts
 
 # Reflection Questions
 
-1. Why separate planning and implementation?
-2. Why are architecture contracts important for multi-agent systems?
-3. How does the orchestrator prevent agent conflicts?
-4. What advantages does file-based coordination have over chat context?
-5. How could this workflow scale to larger systems?
+1. How could YOU use this paradigm in your own projects?
+
+1. Why separate planning and implementation into different agents?
+
+1. Why is it valuable to have an orchestrator coordinating multiple specialist agents instead of a single AI writing all the code?
+
+1. How does the orchestrator prevent agents from conflicting with each other when working in parallel?
+
+1. What advantages does file-based scoping and delegation have compared to putting all instructions into a single chat prompt?
+
+1. How could this multi-agent workflow scale to larger systems or teams?
 
 ---
 
