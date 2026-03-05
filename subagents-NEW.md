@@ -2,17 +2,17 @@
 
 The raw files used:
 
-* Orchestrator
-  [https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/orchestrator.agent.md](https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/orchestrator.agent.md)
+Orchestrator
+[https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/refs/heads/main/orchestrator.agent.md](https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/refs/heads/main/orchestrator.agent.md)
 
-* Planner
-  [https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/planner.agent.md](https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/planner.agent.md)
+Planner
+[https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/refs/heads/main/planner.agent.md](https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/refs/heads/main/planner.agent.md)
 
-* Coder
-  [https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/coder.agent.md](https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/coder.agent.md)
+Coder
+[https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/refs/heads/main/coder.agent.md](https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/refs/heads/main/coder.agent.md)
 
-* Designer
-  [https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/designer.agent.md](https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/designer.agent.md)
+Designer
+[https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/refs/heads/main/designer.agent.md](https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/refs/heads/main/designer.agent.md)
 
 ---
 
@@ -157,12 +157,12 @@ It simply coordinates the team.
 
 # Step 1 — Create the Project
 
-Create a React + Vite project.
+Create a React + Vite project.  Note that you can probably skip the `npm install` - the scaffolding of the project should be ready to run once you run npx
 
 ```
 npx create-vite jd-dashboard --template react
 cd jd-dashboard
-npm install
+npm install # you can probably skip npm install 
 code .
 ```
 
@@ -207,7 +207,7 @@ Instead of manually typing the agent definition, copy the contents from the repo
 
 Raw file:
 
-[https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/orchestrator.agent.md](https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/orchestrator.agent.md)
+https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/refs/heads/main/orchestrator.agent.md
 
 This file defines the **central coordinating agent** that:
 
@@ -228,7 +228,7 @@ Create:
 
 Copy the contents from:
 
-[https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/planner.agent.md](https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/planner.agent.md)
+https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/refs/heads/main/planner.agent.md
 
 The Planner agent:
 
@@ -251,7 +251,7 @@ Create:
 
 Copy the contents from:
 
-[https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/coder.agent.md](https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/coder.agent.md)
+https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/refs/heads/main/coder.agent.md
 
 The Coder agent:
 
@@ -272,7 +272,8 @@ Create:
 
 Copy the contents from:
 
-[https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/designer.agent.md](https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/main/agents/designer.agent.md)
+
+https://raw.githubusercontent.com/varoonsahgal/copilot-instructions/refs/heads/main/designer.agent.md
 
 The Designer agent:
 
