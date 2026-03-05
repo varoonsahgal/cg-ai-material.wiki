@@ -372,3 +372,7 @@ GPS Location | Alerts
 
 1. How could this multi-agent workflow scale to larger systems or teams?
 
+
+Also read here: https://github.com/varoonsahgal/copilot-instructions/wiki/Agent-orchestration:-Why-Our-Coder-Agent-Uses-Context7
+
+
