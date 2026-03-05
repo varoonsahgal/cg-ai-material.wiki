@@ -712,3 +712,6 @@ Update:
 Then rerun the orchestrator.
 
 ---
+
+Also read this: https://github.com/varoonsahgal/copilot-instructions/wiki/Agent-orchestration:-Why-Our-Coder-Agent-Uses-Context7
+
