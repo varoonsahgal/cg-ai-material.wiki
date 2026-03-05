@@ -166,6 +166,18 @@ You will also need to enable memory as well (2 settings for that):
 
 <img width="686" height="453" alt="Screenshot 2026-03-05 at 1 58 52 PM" src="https://github.com/user-attachments/assets/1568722c-7821-40a2-806d-36b862143cbb" />
 
+# Step 0.1 - Add context7 MCP Server:
+
+In extensions, search for `@mcp context7`.  Go ahead and install it - note that you do NOT need an API key in order for it to work:
+
+<img width="590" height="313" alt="Screenshot 2026-03-05 at 2 07 28 PM" src="https://github.com/user-attachments/assets/47534bc1-592b-4fc5-a90b-020a8d75d67c" />
+
+
+This MCP server will allow some of our custom agents to get up to date documentation for its programming tasks.  Quite useful!
+
+# Step 0.2 - note on models
+You will note that in our custom agents we actually use different models.  Why?  Simply because some models are better at certain things - like Gemini is quite good as a designer, Claude is quite good as an orchestrator (although we dont use it to save on tokens), and GPT Codex is a specialized model for coding hence we use it as our coder.
+
 
 # Step 1 — Create the Project
 
