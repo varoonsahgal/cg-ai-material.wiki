@@ -155,6 +155,18 @@ It simply coordinates the team.
 
 ---
 
+# Step 0 - Enable custom agents as subagents
+
+In order for your Custom Agents to be used as Subagents, you need to enable a setting in VSCODE.  Go to Settings and enable this setting here, you can do it for both workspace and user for now:
+
+
+<img width="583" height="277" alt="Screenshot 2026-03-05 at 1 38 07 PM" src="https://github.com/user-attachments/assets/3f7890a8-fc82-4886-9a90-98069392114a" />
+
+You will also need to enable memory as well (2 settings for that):
+
+<img width="686" height="453" alt="Screenshot 2026-03-05 at 1 58 52 PM" src="https://github.com/user-attachments/assets/1568722c-7821-40a2-806d-36b862143cbb" />
+
+
 # Step 1 — Create the Project
 
 Create a React + Vite project.  Note that you can probably skip the `npm install` - the scaffolding of the project should be ready to run once you run npx
@@ -348,18 +360,3 @@ GPS Location | Alerts
 
 1. How could this multi-agent workflow scale to larger systems or teams?
 
----
-
-# Bonus Challenge
-
-Add a **Refresh Telemetry** button that regenerates mock telemetry data.
-
-Update:
-
-* the plan (so the Orchestrator can phase work cleanly)
-* the UI implementation
-* any tests you add (optional if you’re keeping this workshop lightweight)
-
-Then rerun the orchestrator.
-
----
