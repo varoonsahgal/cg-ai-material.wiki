@@ -260,7 +260,13 @@ Designer
 Coder
 ```
 
-During implementation the **Coder agent should automatically discover the `react-widget` skill** and follow the widget pattern defined inside it.
+During implementation the **Planner subagent should automatically discover the `react-widget` skill** and follow the widget pattern defined inside it.
+
+You may see something like this:
+
+<img width="558" height="312" alt="Screenshot 2026-03-05 at 6 38 12 PM" src="https://github.com/user-attachments/assets/b26e06e8-71bd-4cc0-9496-9a798b1f1e84" />
+
+Notice at the bottom it says `Read skill react-widget` - this tells us that it did indeed find the skill.  
 
 ---
 
@@ -276,6 +282,12 @@ Examples:
 
 The agent is now using **shared project knowledge** stored in the skill.
 
+You may see something like this output at the end: 
+<img width="585" height="224" alt="Screenshot 2026-03-05 at 6 44 10 PM" src="https://github.com/user-attachments/assets/b0bbfd77-dfef-47f5-9e02-5ed353b27c71" />
+
+This is clearly in line with what we defined in the SKILL:
+<img width="384" height="269" alt="Screenshot 2026-03-05 at 6 44 37 PM" src="https://github.com/user-attachments/assets/edbcb634-d358-4223-a6a1-f7d87ba5bfb8" />
+
 ---
 
 # Why This Matters
@@ -288,7 +300,9 @@ This leads to:
 * architectural drift
 * duplicated logic
 
-Skills allow teams to encode **engineering standards directly into the AI workflow**.
+Skills allow teams to encode **engineering standards directly into the AI workflow**.  
+
+Basically we get more DETERMINISTIC results with skills!
 
 Instead of repeating instructions in prompts, the knowledge lives in the repository.
 
