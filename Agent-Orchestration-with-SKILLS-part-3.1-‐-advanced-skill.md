@@ -785,3 +785,5 @@ Agents coordinate work
 Skills encode reusable expertise
 The repo becomes a reusable AI development system
 ```
+
+Add on reading here: https://github.com/varoonsahgal/copilot-instructions/wiki/Agent-Skills-3.1-Add-on-Reading
