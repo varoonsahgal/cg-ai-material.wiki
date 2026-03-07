@@ -18,7 +18,7 @@ Agent fixes the issue
 Hook runs again → passes
 ```
 
-This is the **“self-validating agent” pattern** from the video.
+This is a TRUE **“self-validating agent” pattern** .
 
 ---
 
