@@ -222,7 +222,7 @@ If the build fails:
 2. the build error is injected into the agent conversation
 3. the agent fixes the code
 
-This is the **critical trick from the video**:
+This is a **critical trick**:
 
 The validator returns **structured feedback** that the agent can use to repair the problem.
 
