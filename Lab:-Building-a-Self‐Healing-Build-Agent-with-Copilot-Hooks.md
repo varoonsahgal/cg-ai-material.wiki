@@ -144,7 +144,7 @@ Add the following configuration:
     "PostToolUse": [
       {
         "toolNames": ["editFile", "writeFile"],
-        "command": "node .github/hooks/run-build-validator.js",
+        "command": "node .github/scripts/run-build-validator.js",
         "cwd": ".",
         "timeoutSec": 20
       }
@@ -168,7 +168,7 @@ run our build validator
 Create this file:
 
 ```
-.github/hooks/run-build-validator.js
+.github/scripts/run-build-validator.js
 ```
 
 Add the following script.
