@@ -1,6 +1,6 @@
+# Notes before you start
 
-
-It also incorporates a **CRITICAL KEY THING **:
+This lab incorporates a **CRITICAL KEY THING **:
 
 > The validator must return structured feedback that the agent can use to **fix the problem automatically**, creating a **closed-loop workflow**.
 
@@ -22,7 +22,6 @@ This is a TRUE **“self-validating agent” pattern** .
 
 ---
 
-# Hands-On Lab
 
 # Building a Self-Healing Build Agent with Copilot Hooks
 
@@ -144,7 +143,7 @@ Add the following configuration:
     "PostToolUse": [
       {
         "toolNames": ["editFile", "writeFile"],
-        "command": "node .github/scripts/run-build-validator.js",
+        "command": "node .github/scripts/run-build-validator.cjs",
         "cwd": ".",
         "timeoutSec": 20
       }
@@ -168,7 +167,7 @@ run our build validator
 Create this file:
 
 ```
-.github/scripts/run-build-validator.js
+.github/scripts/run-build-validator.cjs
 ```
 
 Add the following script.
