@@ -275,7 +275,7 @@ This guarantees a build error.
 
 # Step 6 — Trigger the Agent
 
-Open Copilot Chat and select the **Orchestrator** agent.
+Open Copilot Chat, create a new chat window to get a clean new context (and save tokens), and select the **Orchestrator** agent.
 
 Run the following prompt:
 
