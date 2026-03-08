@@ -271,6 +271,7 @@ Prompt A often produces a more linear, single-threaded answer. Prompt B often pr
 [1]: https://code.visualstudio.com/docs/copilot/agents/subagents?utm_source=chatgpt.com "Subagents in Visual Studio Code"
 [2]: https://code.visualstudio.com/docs/copilot/agents/overview?utm_source=chatgpt.com "Using agents in Visual Studio Code"
 
+## When were subagents introduced...
 
 <html><head></head><body><p><strong>Subagents in GitHub Copilot for VS Code were introduced in late 2025.</strong></p><h3>Timeline (most accurate public milestones)</h3><p><strong>Oct 28, 2025 — Introduced</strong></p><ul><li><p>GitHub added <strong>context-isolated subagents</strong> to Copilot in VS Code.</p></li><li><p>The feature allows the main agent to <strong>delegate focused tasks (research, testing, analysis, refactoring)</strong> to separate agents running in isolated contexts. (<a href="https://github.blog/changelog/2025-10-28-github-copilot-in-visual-studio-code-gets-upgraded/?utm_source=chatgpt.com" title="GitHub Copilot in Visual Studio Code gets upgraded">The GitHub Blog</a>)</p></li></ul><p><strong>Late 2025 — Expanded documentation and usage</strong></p><ul><li><p>Documentation and tutorials describing subagents started appearing around <strong>Nov–Dec 2025</strong>, explaining them as mini-agents that execute a task in their own context window and return results to the main agent. (<a href="https://imaginet.com/2025/mastering-subagents-in-vs-code-copilot-how-to-actually-use-them/?utm_source=chatgpt.com" title="Mastering Subagents in VS Code + Copilot - Imaginet">Imaginet</a>)</p></li></ul><h3>What subagents actually changed</h3><p>Subagents added a <strong>multi-agent architecture inside Copilot</strong>:</p><ul><li><p>A <strong>main agent</strong> receives the task.</p></li><li><p>It <strong>spawns subagents</strong> for focused subtasks.</p></li><li><p>Each subagent runs in its <strong>own context window</strong>, preventing the main chat from getting overloaded.</p></li><li><p>VS Code can run <strong>multiple subagents in parallel</strong>, then aggregate their results. (<a href="https://code.visualstudio.com/docs/copilot/agents/subagents?utm_source=chatgpt.com" title="Subagents in Visual Studio Code">Visual Studio Code</a>)</p></li></ul><p>Example pattern:</p><pre><code>Main Agent (orchestrator)
 
@@ -286,7 +287,7 @@ Early 2025 | Agent Mode introduced
 Oct 2025 | Subagents + multi-agent workflows
 2026 | Multi-agent orchestration, custom agents, Codex/Claude agents
 
-<h3>Key architectural insight</h3><p>Subagents were introduced primarily to solve <strong>context window problems</strong> and enable <strong>parallel task delegation</strong> inside agent workflows. (<a href="https://code.visualstudio.com/docs/copilot/agents/subagents?utm_source=chatgpt.com" title="Subagents in Visual Studio Code">Visual Studio Code</a>)</p><p>This is why complex prompts like:</p><blockquote><p>“Analyze security, performance, and maintainability”</p></blockquote><p>can now run <strong>three parallel subagents</strong> instead of forcing one model to reason through everything sequentially.</p><hr><p>If you want, I can also show the <strong>exact VS Code version where subagents first appeared (1.10x range)</strong> and how it evolved into <strong>custom agents + orchestrator workflows</strong> you’re using in your labs.</p></body></html>**Subagents in GitHub Copilot for VS Code were introduced in late 2025.**
+<h3>Key architectural insight</h3><p>Subagents were introduced primarily to solve <strong>context window problems</strong> and enable <strong>parallel task delegation</strong> inside agent workflows. (<a href="https://code.visualstudio.com/docs/copilot/agents/subagents?utm_source=chatgpt.com" title="Subagents in Visual Studio Code">Visual Studio Code</a>)</p><p>This is why complex prompts like:</p><blockquote><p>“Analyze security, performance, and maintainability”</p></blockquote><p>can now run <strong>three parallel subagents</strong> instead of forcing one model to reason through everything sequentially.</p><hr></body></html>**Subagents in GitHub Copilot for VS Code were introduced in late 2025.**
 
 ### Timeline (most accurate public milestones)
 
@@ -340,3 +341,4 @@ This is why complex prompts like:
 
 can now run **three parallel subagents** instead of forcing one model to reason through everything sequentially.
 
+---
