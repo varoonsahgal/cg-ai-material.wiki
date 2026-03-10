@@ -111,6 +111,9 @@ copilot-coding-agent-incident-lab/
 
 ---
 
+# Step 0: Create the files
+You dont need to create these files manually - a smart approach is just copy paste steps 1-6 into copilot and use a 0x model to create the files (tell it to just create and do nothing else).
+
 # Step 1: Create the Project
 
 ## `package.json`
@@ -603,6 +606,11 @@ That failure is intentional. It provides a concrete bug for coding agent to fix.
 ---
 
 # Step 8: Create the GitHub Repository
+
+You could run commands to do this (shown below) but easier option is just use the buttons here to initialize the repo and then publish to github:
+
+
+<img width="681" height="544" alt="Screenshot 2026-03-09 at 8 41 06 PM" src="https://github.com/user-attachments/assets/8f2649da-1028-4b41-9252-7880e832da6f" />
 
 Initialize the repository and push it to GitHub:
 
