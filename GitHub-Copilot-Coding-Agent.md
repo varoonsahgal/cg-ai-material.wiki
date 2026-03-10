@@ -1,74 +1,88 @@
+Absolutely — here is a cleaner, more polished **student handout** version that is easier to copy, paste, and use directly.
+
+---
+
 # Hands-On Lab
 
 # Production Incident Fix with GitHub Copilot Coding Agent
 
-## Lab story
+## Overview
 
-A Node.js service receives a traffic burst. A downstream shipping provider starts returning **HTTP 429 Too Many Requests**.
-The current retry logic is buggy:
+In this lab, you will use **GitHub Copilot coding agent** to fix a realistic production issue in a small Node.js service.
+
+The service receives a traffic burst, and a downstream shipping provider begins returning **HTTP 429 Too Many Requests** responses. The current retry logic is flawed:
 
 * it retries too aggressively
-* it ignores `Retry-After`
-* it can hammer the dependency even harder
-* it increases latency and failure rates during the incident
+* it ignores the `Retry-After` header
+* it can overload the downstream dependency even further
+* it increases latency and failure rates during an incident
 
-The goal is to have **GitHub Copilot coding agent** fix it through a GitHub issue and return a PR.
+Instead of fixing the code manually, you will create a **GitHub issue**, assign it to **Copilot coding agent**, review the pull request it generates, and request follow-up improvements using **`@copilot`** in PR comments.
 
 ---
 
-# Why this lab is a great fit for coding agent
+## Learning Goals
 
-## Coding agent is appropriate when:
+By the end of this lab, you will be able to:
 
-Use it when the task is:
+* identify a realistic production bug in application code
+* create a high-quality GitHub issue for Copilot coding agent
+* assign an implementation task to Copilot
+* review a PR created by Copilot
+* request follow-up changes through PR comments
+* decide whether the resulting fix is safe and ready to merge
 
-* **well-scoped**
-* can be described clearly in an issue
-* large enough to deserve a PR
-* something you want done **asynchronously**
-* something that benefits from review/iteration in GitHub
+---
 
-That lines up with GitHub’s workflow: assign an issue or create a task, let Copilot work remotely, then review the PR and request changes in comments. ([[GitHub Docs](https://docs.github.com/enterprise-cloud%40latest/copilot/how-tos/use-copilot-agents/coding-agent/create-a-pr)][2])
+## When Coding Agent Is a Good Fit
 
-## Most folks use coding agent for:
+GitHub Copilot coding agent works best when the task is:
 
-The most common patterns are:
+* clearly scoped
+* easy to describe in an issue
+* large enough to justify a pull request
+* suitable for asynchronous execution
+* something that benefits from review and iteration in GitHub
 
-* taking a **GitHub issue** and asking Copilot to implement it
-* asking Copilot from chat to **create a PR**
-* reviewing the PR and using **`@copilot`** to refine the result
-* reducing time spent on **bounded engineering tasks**, refactors, test expansion, or backlog work
+This lab is a strong fit because the work is **bounded, testable, PR-shaped, and reviewable**. That matches GitHub’s intended workflow for coding agent: define the task, let Copilot work remotely, then review and refine the resulting PR. [[GitHub Docs](https://docs.github.com/enterprise-cloud%40latest/copilot/how-tos/use-copilot-agents/coding-agent/create-a-pr)][2]
 
-GitHub explicitly supports starting from **issues, Copilot Chat, GitHub.com, VS Code, CLI, MCP-based tools**, and more. ([[GitHub Docs](https://docs.github.com/enterprise-cloud%40latest/copilot/how-tos/use-copilot-agents/coding-agent/create-a-pr)][2])
+---
 
-## Coding agent is *not* the best choice when:
+## When Coding Agent Is Not the Best Choice
 
-Avoid it for:
+Coding agent is usually **not** the right choice for:
 
 * tiny one-file edits
-* exploratory architecture discussions
-* vague “build me something cool” requests
-* tasks that need constant human steering every minute
-* risky changes where acceptance criteria are not clear
+* vague “build something cool” requests
+* exploratory design or architecture discussions
+* highly interactive work that needs constant steering
+* risky changes with unclear acceptance criteria
 
-In those cases, regular chat/agent mode or human-led design is usually better.
-
----
-
-# What this lab teaches
-
-By the end, participants will:
-
-* seed and understand a realistic production bug
-* create a high-quality issue for Copilot coding agent
-* assign the issue to Copilot
-* review the PR created by Copilot
-* request follow-up changes with `@copilot`
-* evaluate whether the change is safe to merge
+In those cases, normal Copilot chat, local agent workflows, or human-led design are usually a better fit.
 
 ---
 
-# Tech stack
+## Common Real-World Uses of Coding Agent
+
+Typical coding agent usage patterns include:
+
+* assigning a GitHub issue and asking Copilot to implement it
+* asking Copilot from chat to create a PR
+* reviewing the PR and refining it with `@copilot`
+* delegating bounded engineering work such as:
+
+  * bug fixes
+  * refactors
+  * test expansion
+  * backlog tasks
+
+GitHub supports starting coding-agent workflows from issues, Copilot Chat, GitHub.com, VS Code, CLI, MCP-enabled tools, and more. [[GitHub Docs](https://docs.github.com/enterprise-cloud%40latest/copilot/how-tos/use-copilot-agents/coding-agent/create-a-pr)][2]
+
+---
+
+## Tech Stack
+
+This lab uses:
 
 * Node.js 20+
 * Express
@@ -77,7 +91,7 @@ By the end, participants will:
 
 ---
 
-# Repository structure
+## Repository Structure
 
 ```text
 copilot-coding-agent-incident-lab/
@@ -101,7 +115,7 @@ copilot-coding-agent-incident-lab/
 
 ---
 
-# Step 1: Create the project
+# Step 1: Create the Project
 
 ## `package.json`
 
@@ -141,7 +155,7 @@ coverage
 
 ---
 
-# Step 2: Add the application code
+# Step 2: Add the Application Code
 
 ## `src/logger.js`
 
@@ -332,10 +346,9 @@ app.listen(port, () => {
 
 ---
 
-# Step 3: Add the tests
+# Step 3: Add the Tests
 
-These tests encode the desired behavior.
-At first, at least one should fail because the retry logic is intentionally wrong.
+These tests define the expected behavior. At the beginning of the lab, at least one test should fail because the retry implementation is intentionally incorrect.
 
 ## `tests/retry.test.js`
 
@@ -377,8 +390,7 @@ describe("fetchWithRetry", () => {
 
     expect(result.status).toBe(200);
 
-    // We expect a wait close to 2 seconds.
-    // This will FAIL with the seeded buggy implementation.
+    // This should fail with the buggy implementation.
     expect(elapsedMs).toBeGreaterThanOrEqual(1900);
   });
 
@@ -458,9 +470,9 @@ describe("GET /api/quote", () => {
 
 ---
 
-# Step 4: Add repository instructions for Copilot
+# Step 4: Add Repository Instructions for Copilot
 
-GitHub supports **repository custom instructions** so Copilot has build, test, and repo-specific guidance. That is very useful in this lab because you want the coding agent to understand how to validate changes. ([[GitHub Docs](https://docs.github.com/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot)][3])
+GitHub supports repository custom instructions so Copilot has project-specific guidance on validation, coding style, and behavior. That is especially helpful here because the coding agent should understand how to verify its work. [[GitHub Docs](https://docs.github.com/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot)][3]
 
 ## `.github/copilot-instructions.md`
 
@@ -497,7 +509,7 @@ For retry logic:
 
 ---
 
-# Step 5: Add a GitHub issue template
+# Step 5: Add a GitHub Issue Template
 
 ## `.github/ISSUE_TEMPLATE/incident-fix.md`
 
@@ -515,14 +527,14 @@ Describe the production issue clearly.
 
 ## Symptoms
 - What users see
-- What logs/metrics show
+- What logs or metrics show
 - What degraded behavior is happening
 
 ## Suspected cause
 Describe the likely code path involved.
 
 ## Acceptance criteria
-List exact outcomes expected from the fix.
+List the exact outcomes expected from the fix.
 
 ## Validation
 How should the solution be tested?
@@ -533,7 +545,7 @@ Any constraints or design guidance.
 
 ---
 
-# Step 6: Add a README for participants
+# Step 6: Add a README
 
 ## `README.md`
 
@@ -548,59 +560,55 @@ This lab simulates a production incident in a shipping quote service.
 npm install
 npm test
 npm start
-````
+```
 
 Open:
-
-* `GET /health`
-* `GET /api/quote?zip=33139`
+- `GET /health`
+- `GET /api/quote?zip=33139`
 
 ## Seeded bug
 
 The retry logic in `src/retry.js` is intentionally flawed:
-
-* it retries too aggressively
-* it ignores `Retry-After`
-* it retries some requests that should not be retried
+- it retries too aggressively
+- it ignores `Retry-After`
+- it retries some requests that should not be retried
 
 ## Lab objective
 
-Use GitHub Copilot coding agent to fix the issue through a GitHub Issue, review the PR, and ask Copilot to refine it using PR comments.
+Use GitHub Copilot coding agent to fix the issue through a GitHub issue, review the PR, and ask Copilot to refine it using PR comments.
 
 ## Expected good fix
 
 A strong fix will:
-
-* respect `Retry-After` on 429
-* avoid retrying on 400 bad request
-* keep tests green
-* avoid overengineering
-
+- respect `Retry-After` on 429
+- avoid retrying on 400 bad request
+- keep tests green
+- avoid overengineering
 ````
 
 ---
 
-# Step 7: Run locally first
+# Step 7: Run the Project Locally
 
 From the terminal:
 
 ```bash
 npm install
 npm test
-````
+```
 
-Expected result:
+### Expected result
 
 * some tests pass
 * the `Retry-After` test fails
 
-That failure is intentional. It gives the coding agent a concrete defect to fix.
+That failure is intentional. It provides a concrete bug for coding agent to fix.
 
 ---
 
-# Step 8: Create the GitHub repository
+# Step 8: Create the GitHub Repository
 
-Initialize the repo and push it:
+Initialize the repository and push it to GitHub:
 
 ```bash
 git init
@@ -613,9 +621,9 @@ git push -u origin main
 
 ---
 
-# Step 9: Create the issue that coding agent will implement
+# Step 9: Create the GitHub Issue
 
-Create a GitHub issue with text like this:
+Create an issue that Copilot coding agent will implement.
 
 ## Issue title
 
@@ -652,48 +660,47 @@ The retry logic in `src/retry.js` appears to:
 
 ## Validation
 Run:
+
 ```bash
 npm test
-````
+```
 
 ## Notes
-
 Please keep the fix focused. Do not rewrite the entire app.
 Prefer a minimal production-oriented change.
-
 ````
 
-This is the kind of issue where coding agent shines: clear scope, concrete acceptance criteria, and repo-based validation.
+This is exactly the kind of issue where coding agent performs well: the scope is clear, the acceptance criteria are concrete, and the repository includes tests for validation.
 
 ---
 
-# Step 10: Assign the issue to Copilot coding agent
+# Step 10: Assign the Issue to Copilot Coding Agent
 
-GitHub supports assigning an issue to Copilot, which starts work and creates a draft PR linked from the issue. When it finishes, the PR is updated and you are asked to review it. :contentReference[oaicite:4]{index=4}
+GitHub supports assigning an issue to Copilot, which starts work and creates a draft PR linked from the issue. When the work is complete, the PR is updated and ready for review. [[GitHub Docs](https://docs.github.com/enterprise-cloud%40latest/copilot/how-tos/use-copilot-agents/coding-agent/create-a-pr)][2]
 
-Use the issue page and choose **Assign to Copilot**.
+On the issue page, choose **Assign to Copilot**.
 
-GitHub’s documented flow is:
+### Expected workflow
 
-- assign issue to Copilot
-- Copilot starts work
-- a draft PR link appears on the issue
-- when done, Copilot removes the WIP marker and requests your review :contentReference[oaicite:5]{index=5}
+* assign the issue to Copilot
+* Copilot begins working remotely
+* a draft PR appears and is linked from the issue
+* when finished, Copilot updates the PR and requests review [[GitHub Docs](https://docs.github.com/enterprise-cloud%40latest/copilot/how-tos/use-copilot-agents/coding-agent/create-a-pr)][2]
 
 ---
 
-# Step 11: What a good coding-agent fix will likely do
+# Step 11: Understand What a Good Fix Should Do
 
-A strong solution will probably:
+A strong implementation will likely:
 
-- add a helper to sleep for a delay
-- parse `Retry-After`
-- only retry on a narrower set of statuses such as `429`, maybe `502/503/504`
-- avoid retrying `400`
-- reduce log noise
-- preserve the rest of the app
+* add a helper for delay or sleep
+* parse the `Retry-After` header
+* retry only on a narrow set of safe statuses such as `429`, `502`, `503`, or `504`
+* avoid retrying on `400`
+* reduce noisy logging
+* preserve the rest of the application behavior
 
-Here is an example of what a **good human-quality fix** could look like.
+Below is an example of what a good human-quality fix could look like.
 
 ## Example improved `src/retry.js`
 
@@ -736,7 +743,6 @@ function computeDelayMs(response, attempt) {
     return retryAfterMs;
   }
 
-  // Simple bounded exponential backoff
   return Math.min(250 * 2 ** (attempt - 1), 2000);
 }
 
@@ -797,24 +803,24 @@ export async function fetchWithRetry(requestFn, options = {}) {
 
   throw lastError ?? new Error("Unknown retry failure");
 }
-````
+```
 
 ---
 
-# Step 12: Review the Copilot PR like a tech lead
+# Step 12: Review the PR Like a Lead Engineer
 
-GitHub’s docs explicitly say to **review Copilot’s work thoroughly before merging**, and that you can mention **`@copilot`** in PR comments to request changes. GitHub also recommends **batching review comments**. ([[GitHub Docs](https://docs.github.com/copilot/how-tos/agents/copilot-coding-agent/reviewing-a-pull-request-created-by-copilot)][4])
+GitHub recommends reviewing Copilot-generated pull requests carefully before merging. You can also use **`@copilot`** in PR comments to request follow-up changes. GitHub further recommends batching comments where possible. [[GitHub Docs](https://docs.github.com/copilot/how-tos/agents/copilot-coding-agent/reviewing-a-pull-request-created-by-copilot)][4]
 
 ## What to review
 
-Check for:
+Check for the following:
 
-* Did it honor `Retry-After`?
-* Did it avoid retrying `400`?
-* Did it keep changes focused?
-* Did it add or update tests?
-* Did it overengineer the fix?
-* Did it change behavior outside the issue scope?
+* Does the change honor `Retry-After`?
+* Does it avoid retrying `400`?
+* Are the changes focused and minimal?
+* Were tests added or updated appropriately?
+* Did Copilot overengineer the solution?
+* Did it modify behavior outside the issue scope?
 
 ## Example review comment
 
@@ -827,13 +833,13 @@ Check for:
 Please update the PR and keep the implementation minimal.
 ```
 
-If you mention `@copilot` in PR comments and have write access, Copilot will pick up the request and continue working on that PR flow. ([[GitHub Docs](https://docs.github.com/copilot/how-tos/agents/copilot-coding-agent/reviewing-a-pull-request-created-by-copilot)][4])
+If you mention `@copilot` in the PR comments and have the right access, Copilot will continue working on that PR. [[GitHub Docs](https://docs.github.com/copilot/how-tos/agents/copilot-coding-agent/reviewing-a-pull-request-created-by-copilot)][4]
 
 ---
 
-# Step 13: Strong follow-up test you can ask for
+# Step 13: Add a Stronger Follow-Up Test
 
-Here is an additional test you can ask Copilot to add.
+You can also ask Copilot to add the following test to improve coverage.
 
 Append this to `tests/retry.test.js`:
 
@@ -855,45 +861,46 @@ it("should honor Retry-After when provided as an HTTP date", async () => {
 });
 ```
 
-That makes the lab better because it forces participants to notice that `Retry-After` is not always just an integer.
+This strengthens the lab by surfacing an important detail: `Retry-After` may be expressed either as **seconds** or as an **HTTP date**.
 
 ---
 
-# Step 14: Debrief points
+# Step 14: Debrief
 
-After the PR is complete, discuss:
+After the PR is complete, reflect on the following:
 
 ## Why coding agent was appropriate here
 
-Because this task was:
+This task was:
 
 * bounded
 * testable
 * naturally reviewable in a PR
-* not a tiny inline edit
-* not pure architecture brainstorming
+* not a tiny edit
+* not an architecture brainstorming exercise
 
 ## Why issue quality mattered
 
-The better the issue:
+A better issue produces:
 
-* the better the implementation focus
-* the lower the chance of overbuilding
-* the easier the PR is to review
+* more focused implementation
+* less overengineering
+* easier review
+* clearer success criteria
 
 ## Why human review still matters
 
-GitHub’s docs emphasize that Copilot output must still be reviewed carefully. That applies both to coding agent PRs and Copilot review feedback. ([[GitHub Docs](https://docs.github.com/copilot/how-tos/agents/copilot-coding-agent/reviewing-a-pull-request-created-by-copilot)][4])
+GitHub explicitly advises reviewing Copilot-generated code and Copilot-generated review suggestions carefully before merging. [[GitHub Docs](https://docs.github.com/en/enterprise-cloud%40latest/copilot/responsible-use/copilot-coding-agent)][1] [[GitHub Docs](https://docs.github.com/copilot/how-tos/agents/copilot-coding-agent/reviewing-a-pull-request-created-by-copilot)][4]
 
 ---
 
-# Optional “make it amazing” upgrades
+# Optional Upgrades
 
-These take the lab from good to memorable.
+These upgrades make the lab feel even more realistic and memorable.
 
-## Upgrade 1: Add fake incident evidence
+## Upgrade 1: Add incident evidence
 
-Include these in the issue:
+Add this to the issue description:
 
 ```text
 Datadog summary:
@@ -902,7 +909,7 @@ Datadog summary:
 - retries per request spiked during the same window
 ```
 
-And add a sample log:
+Add a sample log snippet:
 
 ```json
 {"level":"warn","message":"Retrying downstream request","attempt":1,"status":429,"timestamp":"2026-03-09T13:20:01.210Z"}
@@ -910,90 +917,97 @@ And add a sample log:
 {"level":"warn","message":"Retrying downstream request","attempt":3,"status":429,"timestamp":"2026-03-09T13:20:01.212Z"}
 ```
 
-That makes the issue feel real.
+This gives the issue a more realistic incident-response feel.
 
 ## Upgrade 2: Use a custom agent
 
-GitHub supports custom agents for coding agent workflows. If you create one specialized for backend reliability work, the same agent configuration continues when you later use `@copilot` on the PR. ([[GitHub Docs](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/create-custom-agents?utm_source=chatgpt.com)][5])
-
-A good custom agent could emphasize:
+GitHub supports custom agents for coding-agent workflows. A custom backend reliability agent could emphasize:
 
 * minimal changes
 * tests first
 * safe retry policies
 * no unnecessary abstractions
 
-## Upgrade 3: Add a second-round PR review
+That same agent setup can continue to influence later `@copilot` follow-up work on the PR. [[GitHub Docs](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/create-custom-agents?utm_source=chatgpt.com)][5]
 
-Have participants leave a second comment like:
+## Upgrade 3: Add a second review cycle
+
+Ask for a second round of refinement with a comment like this:
 
 ```text
 @copilot Please tighten logging so retries remain observable but do not flood logs during sustained 429s. Keep the change small and preserve debuggability.
 ```
 
-That teaches iteration, not just first-pass generation.
+This reinforces that coding agent workflows are iterative, not one-shot.
 
 ---
 
-# Instructor notes / talking points
+# Key Takeaway
 
-## Key message
+Do not think of coding agent as:
 
-Do **not** pitch coding agent as “just ask AI to code.”
-Pitch it as:
+**“ask AI to write code.”**
+
+Think of it as:
 
 **“delegate a bounded engineering task asynchronously, then review the PR like a lead engineer.”**
 
-That is much closer to how GitHub documents and positions the product. ([[GitHub Docs](https://docs.github.com/en/enterprise-cloud%40latest/copilot/responsible-use/copilot-coding-agent)][1])
-
-## What participants should notice
-
-* The issue quality changes the result quality.
-* Coding agent is strongest when the task fits in a natural PR.
-* The first PR is rarely the final one.
-* Human review is still essential.
+That framing is much closer to how GitHub positions the product and how it is most useful in practice. [[GitHub Docs](https://docs.github.com/en/enterprise-cloud%40latest/copilot/responsible-use/copilot-coding-agent)][1]
 
 ---
 
-# 90-minute version
+# What to Notice During the Lab
+
+As you work through the exercise, pay attention to these patterns:
+
+* issue quality strongly affects result quality
+* coding agent works best when the task naturally fits a PR
+* the first PR is often not the final PR
+* human review remains essential
+
+---
+
+# 90-Minute Version
 
 ## Part 1 — Setup and incident briefing (15 min)
 
-* clone repo
-* run tests
-* inspect seeded bug
-* review incident evidence
+* clone the repo
+* run the tests
+* inspect the seeded bug
+* review the incident evidence
 
-## Part 2 — Create and assign issue (15 min)
+## Part 2 — Create and assign the issue (15 min)
 
-* write issue
-* assign to Copilot
+* write the issue
+* assign it to Copilot
 
-## Part 3 — Review Copilot’s PR (25 min)
+## Part 3 — Review the PR (25 min)
 
-* inspect code
-* inspect tests
+* inspect the code
+* inspect the tests
 * identify gaps
 
-## Part 4 — Ask `@copilot` for improvements (20 min)
+## Part 4 — Request improvements with `@copilot` (20 min)
 
-* leave batched review comment
-* inspect second revision
+* leave a batched review comment
+* inspect the updated PR
 
 ## Part 5 — Debrief (15 min)
 
-* when coding agent is appropriate
-* what made the issue effective
-* where human judgment mattered
+* discuss when coding agent is appropriate
+* discuss what made the issue effective
+* discuss where human judgment mattered
 
 ---
 
-# One-sentence rule of thumb
+# Rule of Thumb
 
 Use **coding agent** when the work is **clear, bounded, PR-shaped, and reviewable**.
-Use normal chat/agent mode when the work is **exploratory, tiny, ambiguous, or highly interactive**.
+Use normal chat or local agent workflows when the work is **exploratory, tiny, ambiguous, or highly interactive**.
 
-If you want, I can turn this into a **student-ready handout** with cleaner formatting, callout boxes, expected observations, and facilitator notes.
+---
+
+## References
 
 [1]: https://docs.github.com/en/enterprise-cloud%40latest/copilot/responsible-use/copilot-coding-agent "Responsible use of GitHub Copilot coding agent on GitHub.com - GitHub Enterprise Cloud Docs"
 [2]: https://docs.github.com/enterprise-cloud%40latest/copilot/how-tos/use-copilot-agents/coding-agent/create-a-pr "Asking GitHub Copilot to create a pull request - GitHub Enterprise Cloud Docs"
