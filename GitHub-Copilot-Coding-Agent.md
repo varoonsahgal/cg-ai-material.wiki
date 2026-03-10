@@ -1,7 +1,3 @@
-Absolutely — here is a cleaner, more polished **student handout** version that is easier to copy, paste, and use directly.
-
----
-
 # Hands-On Lab
 
 # Production Incident Fix with GitHub Copilot Coding Agent
